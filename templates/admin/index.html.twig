@@ -1,0 +1,287 @@
+{% extends 'admin/admin_base.html.twig' %}
+
+{% block title %}Quản lý sản phẩm - Fshop{% endblock %}
+
+{% block stylesheets %}
+<style>
+    :root {
+        --primary: #588157;
+        --primary-light: #a3b18a;
+        --primary-soft: #f0f4f1;
+        --text-main: #2d4739;
+        --text-muted: #88968d;
+        --bg-card: #ffffff;
+    }
+
+    /* Animation cho cả trang */
+    .fade-in-up {
+        animation: fadeInUp 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header Section */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 2.5rem;
+    }
+
+    .page-title h2 {
+        font-weight: 800;
+        color: var(--text-main);
+        margin-bottom: 8px;
+        font-size: 1.75rem;
+        letter-spacing: -0.02em;
+    }
+
+    .stat-badge {
+        background: var(--primary-soft);
+        color: var(--primary);
+        padding: 4px 12px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 700;
+    }
+
+    /* Nút Thêm Mới - Gradient Soft */
+    .btn-add {
+        background: var(--primary);
+        color: white;
+        padding: 14px 28px;
+        border-radius: 18px;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 10px 20px rgba(88, 129, 87, 0.15);
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border: none;
+    }
+
+    .btn-add:hover {
+        transform: translateY(-4px) scale(1.02);
+        box-shadow: 0 15px 30px rgba(88, 129, 87, 0.25);
+        color: white;
+    }
+
+    /* Table Container */
+    .table-container {
+        background: var(--bg-card);
+        border-radius: 30px;
+        padding: 10px 25px 25px 25px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.02);
+        border: 1px solid rgba(0, 0, 0, 0.03);
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 15px;
+    }
+
+    .custom-table thead th {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        font-weight: 700;
+        padding: 15px 20px;
+        border: none;
+    }
+
+    .custom-table tbody tr {
+        background-color: #ffffff;
+        border-radius: 20px;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    /* Tạo viền giả cho hàng để bo góc mượt hơn */
+    .custom-table tbody tr td {
+        border-top: 1px solid #f8f9f8;
+        border-bottom: 1px solid #f8f9f8;
+        padding: 18px 20px;
+    }
+
+    .custom-table td:first-child { 
+        border-left: 1px solid #f8f9f8;
+        border-radius: 20px 0 0 20px; 
+    }
+
+    .custom-table td:last-child { 
+        border-right: 1px solid #f8f9f8;
+        border-radius: 0 20px 20px 0; 
+    }
+
+    .custom-table tbody tr:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04);
+        z-index: 10;
+    }
+
+    .custom-table tr:hover td {
+        border-color: var(--primary-soft);
+        background-color: #fcfdfc;
+    }
+
+    /* Product Avatar */
+    .product-img-box {
+        width: 50px;
+        height: 50px;
+        background: var(--primary-soft);
+        border-radius: 14px;
+        margin-right: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        transition: 0.3s;
+    }
+
+    tr:hover .product-img-box {
+        transform: rotate(-5deg) scale(1.1);
+        background: white;
+    }
+
+    /* Price Badge */
+    .price-badge {
+        background: var(--primary-soft);
+        color: var(--primary);
+        padding: 8px 16px;
+        border-radius: 14px;
+        font-weight: 800;
+        font-size: 0.95rem;
+    }
+
+    /* Action Buttons */
+    .btn-action-group {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .btn-action {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        text-decoration: none;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        background: #f8faf9;
+        color: #777;
+        border: 1px solid transparent;
+    }
+
+    .btn-action:hover {
+        background: white;
+        border-color: var(--primary-soft);
+        color: var(--primary);
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+    }
+
+    .btn-delete:hover {
+        color: #e74c3c;
+        border-color: #fdeaea;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+    }
+
+    .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        display: block;
+        filter: grayscale(0.5);
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="fade-in-up">
+    <div class="page-header">
+        <div class="page-title">
+            <h2>📦 Quản lý sản phẩm</h2>
+            <div class="d-flex align-items-center gap-2">
+                <span class="stat-badge">Hệ thống Fshop</span>
+                <span class="text-muted small">Hiện có <strong>{{ san_phams|length }}</strong> sản phẩm khả dụng</span>
+            </div>
+        </div>
+        
+        <a href="{{ path('app_admin_san_pham_new') }}" class="btn-add">
+            <span style="font-size: 1.2rem;">+</span> Thêm sản phẩm
+        </a>
+    </div>
+
+    <div class="table-container">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th width="80">ID</th>
+                    <th>Thông tin sản phẩm</th>
+                    <th>Giá niêm yết</th>
+                    <th class="text-end" width="150">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for san_pham in san_phams %}
+                    <tr>
+                        <td class="text-muted">#{{ san_pham.id }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="product-img-box">
+                                    {% set icons = ['🍎', '🍏', '🍊', '🍋', '🍇', '🍓', '🥑'] %}
+                                    {{ icons[loop.index0 % icons|length] }}
+                                </div>
+                                <div>
+                                    <div style="font-weight: 800; color: var(--text-main); font-size: 1rem;">{{ san_pham.tenSP }}</div>
+                                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">
+                                        Mã: <span class="text-dark">FSP-{{ san_pham.id }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="price-badge">{{ san_pham.giaSP|number_format(0, '.', ',') }} <small>đ</small></span>
+                        </td>
+                        <td>
+                            <div class="btn-action-group">
+                                <a href="{{ path('app_admin_san_pham_show', {'id': san_pham.id}) }}" class="btn-action" title="Chi tiết">
+                                    👁️
+                                </a>
+                                <a href="{{ path('app_admin_san_pham_edit', {'id': san_pham.id}) }}" class="btn-action" title="Sửa">
+                                    ✏️
+                                </a>
+                                <a href="#" class="btn-action btn-delete" title="Xóa" onclick="return confirm('Xóa sản phẩm này?')">
+                                    🗑️
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4">
+                            <div class="empty-state">
+                                <span class="empty-icon">🍃</span>
+                                <h4 style="color: var(--text-muted); font-weight: 600;">Kho hàng đang trống</h4>
+                                <p class="text-muted small">Hãy bắt đầu bằng cách thêm sản phẩm đầu tiên của bạn.</p>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

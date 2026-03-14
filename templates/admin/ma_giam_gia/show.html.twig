@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MaGiamGia{% endblock %}
+
+{% block body %}
+    <h1>MaGiamGia</h1>
+
+    <table class="table">
+        <tbody>
+            <tr>
+                <th>Id</th>
+                <td>{{ ma_giam_gium.id }}</td>
+            </tr>
+            <tr>
+                <th>Code</th>
+                <td>{{ ma_giam_gium.code }}</td>
+            </tr>
+            <tr>
+                <th>LoaiGiam</th>
+                <td>{{ ma_giam_gium.loaiGiam }}</td>
+            </tr>
+            <tr>
+                <th>GiaTri</th>
+                <td>{{ ma_giam_gium.giaTri }}</td>
+            </tr>
+            <tr>
+                <th>NgayBatDau</th>
+                <td>{{ ma_giam_gium.ngayBatDau ? ma_giam_gium.ngayBatDau|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>NgayKetThuc</th>
+                <td>{{ ma_giam_gium.ngayKetThuc ? ma_giam_gium.ngayKetThuc|date('Y-m-d H:i:s') : '' }}</td>
+            </tr>
+            <tr>
+                <th>TrangThai</th>
+                <td>{{ ma_giam_gium.trangThai }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_ma_giam_gia_index') }}">back to list</a>
+
+    <a href="{{ path('app_ma_giam_gia_edit', {'id': ma_giam_gium.id}) }}">edit</a>
+
+    {{ include('ma_giam_gia/_delete_form.html.twig') }}
+{% endblock %}

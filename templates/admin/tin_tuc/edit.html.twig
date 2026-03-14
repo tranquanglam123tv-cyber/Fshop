@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit TinTuc{% endblock %}
+
+{% block body %}
+    <h1>Edit TinTuc</h1>
+
+    {{ include('tin_tuc/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_tin_tuc_index') }}">back to list</a>
+
+    {{ include('tin_tuc/_delete_form.html.twig') }}
+{% endblock %}

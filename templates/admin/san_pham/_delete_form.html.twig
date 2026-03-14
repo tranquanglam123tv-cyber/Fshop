@@ -1,0 +1,139 @@
+{% block stylesheets %}
+<style>
+:root {
+    --sage-primary: #2d6a4f;
+    --sage-hover: #1b4332;
+    --bg-soft: #f5f8f6;
+    --text-main: #1b4332;
+    --border-soft: #e9f1ec;
+}
+
+html, body {
+    background-color: var(--bg-soft);
+    color: var(--text-main);
+}
+
+/* Container */
+.form-page-container {
+    max-width: 900px;
+    margin: 50px auto;
+    padding: 0 25px;
+    animation: fadeUp 0.6s ease;
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Header */
+.edit-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.edit-header h2 {
+    font-weight: 800;
+    font-size: 26px;
+    margin: 0;
+}
+
+/* Card */
+.edit-card {
+    background: white;
+    border-radius: 24px;
+    padding: 45px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+    border: 1px solid var(--border-soft);
+}
+
+/* Labels */
+.edit-card label {
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+/* Inputs */
+.edit-card input,
+.edit-card textarea,
+.edit-card select {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: 1.8px solid var(--border-soft);
+    background: #f9fbfa;
+    margin-bottom: 22px;
+    transition: 0.3s;
+}
+
+.edit-card input:focus,
+.edit-card textarea:focus,
+.edit-card select:focus {
+    outline: none;
+    border-color: var(--sage-primary);
+    background: white;
+    box-shadow: 0 6px 18px rgba(45,106,79,0.08);
+}
+
+/* Update Button */
+.btn-update-pro {
+    width: 100%;
+    padding: 16px;
+    border-radius: 16px;
+    border: none;
+    font-weight: 700;
+    font-size: 15px;
+    background: linear-gradient(135deg, var(--sage-primary), #40916c);
+    color: white;
+    transition: 0.3s;
+}
+
+.btn-update-pro:hover {
+    transform: translateY(-2px);
+    background: var(--sage-hover);
+}
+
+/* Back link */
+.btn-back-link {
+    text-decoration: none;
+    font-weight: 600;
+    color: #6c757d;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 20px;
+    transition: 0.3s;
+}
+
+.btn-back-link:hover {
+    color: var(--sage-primary);
+}
+
+/* Danger zone */
+.danger-zone {
+    margin-top: 35px;
+    padding-top: 25px;
+    border-top: 1px dashed #ddd;
+    text-align: center;
+}
+
+.danger-zone button {
+    border-radius: 12px !important;
+}
+</style>
+{% endblock %}
+
+<form method="post"
+      action="{{ path('app_admin_san_pham_delete', {'id': san_pham.id}) }}"
+      onsubmit="return confirm('Bạn có chắc muốn xoá?');">
+
+    <input type="hidden"
+           name="_token"
+           value="{{ csrf_token('delete' ~ san_pham.id) }}">
+
+    <button class="btn btn-danger">Xóa</button>
+</form>

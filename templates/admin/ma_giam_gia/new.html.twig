@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New MaGiamGia{% endblock %}
+
+{% block body %}
+    <h1>Create new MaGiamGia</h1>
+
+    {{ include('ma_giam_gia/_form.html.twig') }}
+
+    <a href="{{ path('app_ma_giam_gia_index') }}">back to list</a>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends 'admin/admin_base.html.twig' %}
+
+{% block title %}Chi tiết: {{ san_pham.tenSP }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold" style="color: var(--primary);">
+                📦 Chi tiết sản phẩm
+            </h3>
+            <small class="text-muted">
+                Thông tin chi tiết sản phẩm trong hệ thống
+            </small>
+        </div>
+
+        <a href="{{ path('app_admin_san_pham_index') }}"
+           class="btn btn-outline-secondary rounded-3">
+            ← Quay lại
+        </a>
+    </div>
+
+    <!-- Card -->
+    <div class="card border-0 shadow rounded-4 p-4">
+
+        <div class="row g-4">
+
+            <!-- Image -->
+            <div class="col-md-4 text-center">
+                {% if san_pham.hinhAnh %}
+                    <img src="{{ asset('uploads/' ~ san_pham.hinhAnh) }}"
+                         alt="{{ san_pham.tenSP }}"
+                         class="img-fluid rounded-4 shadow-sm"
+                         style="max-height:350px; object-fit:cover;">
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center bg-light rounded-4"
+                         style="height:300px; font-size:80px;">
+                        📦
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Info -->
+            <div class="col-md-8">
+
+                <!-- Trạng thái -->
+                {% if san_pham.soLuong > 0 %}
+                    <span class="badge bg-success mb-3">
+                        Còn hàng
+                    </span>
+                {% else %}
+                    <span class="badge bg-danger mb-3">
+                        Hết hàng
+                    </span>
+                {% endif %}
+
+                <h2 class="fw-bold mb-3" style="color: var(--primary);">
+                    {{ san_pham.tenSP }}
+                </h2>
+
+                <h4 class="fw-semibold mb-4 text-muted">
+                    {% if san_pham.giaSP %}
+                        {{ san_pham.giaSP|number_format(0, ',', '.') }} VNĐ / Kg
+                    {% else %}
+                        Liên hệ
+                    {% endif %}
+                </h4>
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted d-block">
+                                Mã sản phẩm
+                            </small>
+                            <strong>#{{ san_pham.maSP }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6">
+                        <div class="p-3 bg-light rounded-3">
+                            <small class="text-muted d-block">
+                                Số lượng tồn
+                            </small>
+                            <strong>{{ san_pham.soLuong|default(0) }} Kg</strong>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="mb-4">
+                    <small class="text-muted d-block mb-2">
+                        Mô tả
+                    </small>
+                    <p class="mb-0">
+                        {{ san_pham.moTa|default('Sản phẩm nông nghiệp sạch, được tuyển chọn kỹ lưỡng.') }}
+                    </p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex gap-3 mt-4">
+
+                    <a href="{{ path('app_admin_san_pham_edit', {'id': san_pham.id}) }}"
+                       class="btn btn-primary px-4 rounded-3">
+                        ✏️ Chỉnh sửa
+                    </a>
+
+                    <form method="post"
+                          action="{{ path('app_admin_san_pham_delete', {'id': san_pham.id}) }}"
+                          onsubmit="return confirm('Bạn chắc chắn muốn xoá sản phẩm này?');">
+
+                        <input type="hidden"
+                               name="_token"
+                               value="{{ csrf_token('delete' ~ san_pham.id) }}">
+
+                        <button class="btn btn-outline-danger px-4 rounded-3">
+                            🗑️ Xóa
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

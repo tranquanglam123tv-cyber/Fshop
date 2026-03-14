@@ -1,0 +1,130 @@
+{% extends 'admin/admin_base.html.twig' %}
+
+{% block title %}Thêm danh mục mới{% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --primary-green: #4f6f52;
+        --soft-green: #2f8437;
+        --earth: #3a4f3c;
+        --bg-light: #d5f9d8;
+    }
+
+    /* WRAPPER ĐỒNG BỘ */
+    .page-wrapper {
+        background: var(--bg-light);
+        padding: 40px 20px;
+        border-radius: 18px;
+        min-height: 100vh;
+    }
+
+    /* CARD STYLE */
+    .custom-card {
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        background: white;
+    }
+
+    /* HEADER ĐỒNG BỘ MÀU XANH */
+    .card-header-green {
+        background: linear-gradient(135deg, var(--soft-green), var(--primary-green));
+        padding: 30px;
+        color: white;
+        border: none;
+    }
+
+    .icon-box {
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        backdrop-filter: blur(5px);
+    }
+
+    /* FORM STYLING (Hỗ trợ cho file include bên dưới) */
+    .form-control {
+        border-radius: 12px;
+        padding: 12px;
+        border: 1px solid #dee2e6;
+        transition: 0.3s;
+    }
+
+    .form-control:focus {
+        border-color: var(--soft-green);
+        box-shadow: 0 0 0 0.25rem rgba(47, 132, 55, 0.1);
+    }
+
+    /* BUTTONS */
+    .btn-save {
+        background: var(--soft-green);
+        color: white !important;
+        border-radius: 12px;
+        padding: 12px 30px;
+        font-weight: 600;
+        border: none;
+        transition: 0.3s;
+    }
+
+    .btn-save:hover {
+        background: var(--earth);
+        transform: translateY(-2px);
+    }
+
+    .btn-back {
+        color: var(--earth);
+        text-decoration: none;
+        font-weight: 500;
+        transition: 0.3s;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .btn-back:hover {
+        color: var(--soft-green);
+    }
+</style>
+
+<div class="page-wrapper">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-6">
+                
+                <div class="custom-card">
+                    <div class="card-header-green">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="icon-box">🌿</div>
+                            <div>
+                                <h3 class="fw-bold mb-0">Thêm danh mục</h3>
+                                <p class="mb-0 opacity-75 small">Tạo phân loại mới cho kho nông sản của bạn</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 p-md-5">
+                        
+                        {# Đảm bảo đường dẫn này đúng với cấu trúc thư mục của bạn #}
+                        {{ include('admin/danh_muc/form.html.twig') }}
+
+                        <hr class="my-4 opacity-25">
+
+                        <div class="text-center">
+                            <a href="{{ path('app_admin_danh_muc_index') }}" class="btn-back">
+                                🔙 Quay lại danh sách danh mục
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

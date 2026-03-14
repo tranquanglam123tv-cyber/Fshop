@@ -1,0 +1,80 @@
+<style>
+    .fshop-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px; /* Thu hẹp khoảng cách giữa các ô */
+    }
+
+    .field-full { grid-column: span 2; }
+
+    .fshop-form-grid label {
+        font-weight: 700;
+        color: #444;
+        margin-bottom: 6px;
+        display: block;
+        font-size: 0.8rem;
+    }
+
+    .fshop-form-grid input, .fshop-form-grid select, .fshop-form-grid textarea {
+        border: 1px solid #eee !important;
+        background: #f9fbf9 !important;
+        border-radius: 12px !important;
+        padding: 10px 15px !important; /* Thu nhỏ chiều cao input */
+        font-size: 0.9rem;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .button-group {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .btn-quay-lai {
+        background: #f8f9fa;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+        padding: 10px 20px;
+        color: #666;
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+    .btn-luu-du-lieu {
+        background: #4f6f52;
+        color: white;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 25px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        box-shadow: 0 4px 10px rgba(79, 111, 82, 0.2);
+        cursor: pointer;
+    }
+</style>
+
+{{ form_start(form, {'attr': {'class': 'fshop-form-grid'}}) }}
+    
+    {% for child in form %}
+        {% if child.vars.name != '_token' %}
+            {# Nếu là trường User/Khách hàng hoặc Ghi chú/Địa chỉ thì cho dàn hàng ngang #}
+            <div class="{{ child.vars.name in ['user', 'khachHang', 'diaChiGiaoHang', 'ghiChu'] ? 'field-full' : '' }}">
+                {{ form_label(child) }}
+                {{ form_widget(child) }}
+                {{ form_errors(child) }}
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    <div class="field-full">
+        <div class="button-group">
+            <a href="{{ path('app_admin_don_hang_index') }}" class="btn-quay-lai">← Quay lại</a>
+            <button type="submit" class="btn-luu-du-lieu">💾 Lưu dữ liệu</button>
+        </div>
+    </div>
+{{ form_end(form) }}

@@ -1,0 +1,223 @@
+{% extends 'admin/admin_base.html.twig' %}
+
+{% block title %}Quản lý người dùng{% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --primary-green: #4f6f52;
+        --soft-green: #2f8437;
+        --earth: #3a4f3c;
+    }
+
+    .page-wrapper {
+        background: #d5f9d8;
+        padding: 24px;
+        border-radius: 20px;
+        min-height: 100vh;
+    }
+
+    /* Bo góc và đổ bóng cho khối filter */
+    .filter-box {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+
+    /* Làm gọn bảng */
+    .table-wrapper {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden; 
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+
+    .table {
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .table thead {
+        background: #388e3c; /* Màu xanh mượt hơn */
+        color: white;
+    }
+
+    .table thead th {
+        font-weight: 600;
+        font-size: 13px;
+        padding: 15px 12px;
+        border: none;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* CĂN CHỈNH CỘT CỰC GỌN */
+    .col-id { width: 55px; padding-left: 20px !important; }
+    .col-user { width: 220px; } 
+    .col-email { width: 220px; }
+    .col-phone { width: 130px; }
+    .col-role { width: 150px; }
+    .col-address { width: auto; } /* Để tự động co giãn */
+    .col-action { width: 100px; padding-right: 20px !important; }
+
+    /* Fix lỗi địa chỉ */
+    .address-truncate {
+        display: block;
+        max-width: 200px; /* Khống chế độ rộng tối đa của text địa chỉ */
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #6c757d;
+        font-size: 13px;
+    }
+
+    /* Badge quyền hạn đẹp hơn */
+    .badge-role {
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        border: 1px solid transparent;
+    }
+    .badge-admin { background: #fff4e6; color: #fd7e14; border-color: #ffe8cc; }
+    .badge-user { background: #e7f5ff; color: #228be6; border-color: #d0ebff; }
+
+    /* Thao tác icon */
+    .btn-action {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: all 0.2s;
+        text-decoration: none;
+    }
+    .btn-view { background: #f0fdf4; color: #16a34a; }
+    .btn-edit { background: #fffbeb; color: #d97706; }
+    .btn-action:hover { transform: scale(1.1); }
+
+    /* Hiệu ứng dòng khi di chuột */
+    .table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+</style>
+
+<div class="page-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-success m-0">
+            <i class="bi bi-people-fill me-2"></i>Quản lý người dùng
+        </h3>
+        <div class="d-flex gap-2">
+            <a href="{{ path('app_admin_dashboard') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Quay lại</a>
+            <a href="{{ path('app_admin_nguoi_dung_new') }}" class="btn btn-success btn-sm rounded-pill px-3 fw-bold">
+                + Thêm thành viên
+            </a>
+        </div>
+    </div>
+
+    {# Khối tìm kiếm #}
+    <div class="filter-box">
+        <div class="row g-3">
+            <div class="col-md-9">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search"></i></span>
+                    <input type="text" id="searchInput" class="form-control bg-light border-start-0" placeholder="Tìm tên, email, sđt hoặc địa chỉ...">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select id="roleFilter" class="form-select bg-light">
+                    <option value="all">Tất cả quyền hạn</option>
+                    <option value="ROLE_ADMIN">Quản trị viên</option>
+                    <option value="ROLE_USER">Khách hàng</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="table align-middle" id="userTable">
+            <thead>
+                <tr>
+                    <th class="col-id">ID</th>
+                    <th class="col-user">Thông tin</th>
+                    <th class="col-email">Email</th>
+                    <th class="col-phone text-center">SĐT</th>
+                    <th class="col-role text-center">Quyền</th>
+                    <th class="col-address">Địa chỉ</th>
+                    <th class="col-action text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for nguoi_dung in nguoi_dungs %}
+                <tr data-role="{{ nguoi_dung.roles|join(',') }}">
+                    <td class="col-id text-muted fw-bold">#{{ nguoi_dung.id }}</td>
+                    <td class="col-user">
+                        <div class="fw-bold text-dark">{{ nguoi_dung.fullName }}</div>
+                        <div class="text-muted small">@{{ nguoi_dung.username }}</div>
+                    </td>
+                    <td class="col-email small text-dark">{{ nguoi_dung.email }}</td>
+                    <td class="col-phone text-center small text-dark">{{ nguoi_dung.phoneNumber }}</td>
+                    <td class="col-role text-center">
+                        {% for role in nguoi_dung.roles %}
+                            {% if role == 'ROLE_ADMIN' %}
+                                <span class="badge-role badge-admin">Admin</span>
+                            {% else %}
+                                <span class="badge-role badge-user">User</span>
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td class="col-address">
+                        <span class="address-truncate" title="{{ nguoi_dung.diaChi }}">
+                            {{ nguoi_dung.diaChi ? nguoi_dung.diaChi : '---' }}
+                        </span>
+                    </td>
+                    <td class="col-action text-end">
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="{{ path('app_admin_nguoi_dung_show', {'id': nguoi_dung.id}) }}" class="btn-action btn-view">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a href="{{ path('app_admin_nguoi_dung_edit', {'id': nguoi_dung.id}) }}" class="btn-action btn-edit">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-center py-5 text-muted">Không tìm thấy dữ liệu</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const roleFilter = document.getElementById('roleFilter');
+    const rows = document.querySelectorAll('#userTable tbody tr');
+
+    function filterTable() {
+        const search = searchInput.value.toLowerCase();
+        const role = roleFilter.value;
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            const userRole = row.getAttribute('data-role');
+            
+            const matchSearch = text.includes(search);
+            const matchRole = (role === "all") || (userRole.includes(role));
+
+            row.style.display = (matchSearch && matchRole) ? "" : "none";
+        });
+    }
+
+    searchInput.addEventListener('input', filterTable);
+    roleFilter.addEventListener('change', filterTable);
+});
+</script>
+{% endblock %}

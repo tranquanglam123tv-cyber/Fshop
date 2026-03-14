@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}TinTuc index{% endblock %}
+
+{% block body %}
+    <h1>TinTuc index</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>TieuDe</th>
+                <th>NgayDang</th>
+                <th>HinhAnh</th>
+                <th>NoiDung</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for tin_tuc in tin_tucs %}
+            <tr>
+                <td>{{ tin_tuc.id }}</td>
+                <td>{{ tin_tuc.tieuDe }}</td>
+                <td>{{ tin_tuc.ngayDang ? tin_tuc.ngayDang|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ tin_tuc.hinhAnh }}</td>
+                <td>{{ tin_tuc.noiDung }}</td>
+                <td>
+                    <a href="{{ path('app_tin_tuc_show', {'id': tin_tuc.id}) }}">show</a>
+                    <a href="{{ path('app_tin_tuc_edit', {'id': tin_tuc.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">no records found</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_tin_tuc_new') }}">Create new</a>
+{% endblock %}

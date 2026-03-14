@@ -1,0 +1,295 @@
+{% extends 'admin/admin_base.html.twig' %}
+
+{% block title %}Quản lý đơn hàng{% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --primary-green: #4f6f52;
+        --soft-green: #2f8437;
+        --earth: #3a4f3c;
+    }
+
+    .page-wrapper {
+        background: #d5f9d8;
+        padding: 20px;
+        border-radius: 18px;
+        min-height: 100vh;
+    }
+
+    .filter-box {
+        background: white;
+        padding: 20px;
+        border-radius: 18px;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+    }
+
+    .table-wrapper {
+        background: white;
+        border-radius: 18px;
+        overflow: hidden; 
+        box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+    }
+
+    .table {
+        width: 100%;
+        table-layout: fixed;
+        margin-bottom: 0;
+    }
+
+    .table thead {
+        background: #2f8437;
+        color: white;
+    }
+
+    .table thead th {
+        font-size: 13px;
+        padding: 12px 10px;
+        border: none;
+    }
+
+    /* ĐỊNH NGHĨA ĐỘ RỘNG CÁC CỘT */
+    .col-id { width: 50px; }
+    .col-user { width: 150px; } 
+    .col-date { width: 125px; }
+    .col-price { width: 110px; }
+    .col-status { width: 155px; }
+    .col-address { width: auto; } 
+    .col-action { width: 85px; }
+
+    .user-name {
+        font-weight: 600;
+        color: var(--earth);
+        font-size: 13px;
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .address-cell {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+        color: #666;
+        cursor: help;
+    }
+
+    .status-updater {
+        border-radius: 20px !important;
+        font-weight: 600 !important;
+        font-size: 11px !important;
+        padding: 3px 6px !important;
+        width: 135px;
+        cursor: pointer;
+    }
+
+    .price-text {
+        color: var(--primary-green);
+        font-weight: bold;
+        white-space: nowrap;
+        font-size: 14px;
+    }
+
+    .action-icon {
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        text-decoration: none;
+    }
+    .action-icon.view { background: #e8f5e9; color: #2e7d32; }
+    .action-icon.edit { background: #fff8e1; color: #f9a825; }
+
+    .btn-green {
+        background: var(--soft-green);
+        color: white !important;
+        border-radius: 10px;
+        padding: 8px 16px;
+        font-weight: bold;
+        text-decoration: none;
+    }
+</style>
+
+<div class="page-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-success m-0">📦 Quản lý đơn hàng</h2>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ path('app_admin_dashboard') }}" class="btn btn-light border btn-sm">Quay lại</a>
+            <a href="{{ path('app_admin_don_hang_new') }}" class="btn-green btn-sm">+ Tạo mới</a>
+        </div>
+    </div>
+
+    <div class="filter-box">
+        <div class="row g-2">
+            <div class="col-md-4">
+                <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Tìm mã, tên khách hoặc địa chỉ...">
+            </div>
+            <div class="col-md-4">
+                <select id="statusFilter" class="form-select form-select-sm">
+                    <option value="all">Tất cả trạng thái</option>
+                    <option value="Chờ xác nhận">Chờ xác nhận</option>
+                    <option value="Chờ xử lý">Chờ xử lý</option>
+                    <option value="Hoàn thành">Hoàn thành</option>
+                    <option value="Đã hủy">Đã hủy</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <select id="priceFilter" class="form-select form-select-sm">
+                    <option value="all">Tất cả giá</option>
+                    <option value="0-500">Dưới 500k</option>
+                    <option value="500-1000">500k - 1tr</option>
+                    <option value="1000+">Trên 1tr</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="table align-middle" id="orderTable">
+            <thead>
+                <tr>
+                    <th class="col-id">ID</th>
+                    <th class="col-user">Người đặt</th>
+                    <th class="col-date">Ngày đặt</th>
+                    <th class="col-price">Tiền</th>
+                    <th class="col-status text-center">Trạng thái</th>
+                    <th class="col-address">Địa chỉ</th>
+                    <th class="col-action text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for dh in don_hangs %}
+                <tr data-status="{{ dh.trangThai }}" data-price="{{ dh.tongTien }}">
+                    <td class="fw-bold text-muted small">#{{ dh.id }}</td>
+                    <td>
+                        <span class="user-name" title="{{ dh.nguoiDung ? dh.nguoiDung.fullName : 'Ẩn danh' }}">
+                            {{ dh.nguoiDung ? dh.nguoiDung.fullName : 'N/A' }}
+                        </span>
+                    </td>
+                    <td style="font-size: 12px;">{{ dh.ngayDat ? dh.ngayDat|date('d/m/Y H:i') : '' }}</td>
+                    <td><div class="price-text">{{ dh.tongTien|number_format(0, ',', '.') }} đ</div></td>
+                    <td class="text-center">
+                        <div class="d-flex align-items-center justify-content-center gap-1">
+                            <select class="form-select status-updater" data-id="{{ dh.id }}">
+                                <option value="Chờ xác nhận" {{ dh.trangThai == 'Chờ xác nhận' ? 'selected' : '' }}>⏳ Chờ xác nhận</option>
+                                <option value="Chờ xử lý" {{ dh.trangThai == 'Chờ xử lý' ? 'selected' : '' }}>⚙️ Chờ xử lý</option>
+                                <option value="Hoàn thành" {{ dh.trangThai == 'Hoàn thành' ? 'selected' : '' }}>✅ Hoàn thành</option>
+                                <option value="Đã hủy" {{ dh.trangThai == 'Đã hủy' ? 'selected' : '' }}>❌ Đã hủy</option>
+                            </select>
+                            <div class="spinner-border spinner-border-sm text-success d-none" id="loader-{{ dh.id }}"></div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="address-cell small" title="{{ dh.diaChiGiaoHang }}">
+                            {{ dh.diaChiGiaoHang }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <div class="d-flex gap-1 justify-content-end">
+                            <a href="{{ path('app_admin_don_hang_show', {'id': dh.id}) }}" class="action-icon view">👁</a>
+                            <a href="{{ path('app_admin_don_hang_edit', {'id': dh.id}) }}" class="action-icon edit">✏️</a>
+                        </div>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="text-center py-4 text-muted">Trống</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const priceFilter = document.getElementById('priceFilter');
+    const rows = document.querySelectorAll('#orderTable tbody tr');
+
+    function filterTable() {
+        let searchValue = searchInput.value.toLowerCase();
+        let statusValue = statusFilter.value;
+        let priceValue = priceFilter.value;
+
+        rows.forEach(row => {
+            if (row.cells.length < 2) return;
+
+            let idText = row.cells[0].textContent.toLowerCase();
+            let userText = row.cells[1].textContent.toLowerCase();
+            let addressText = row.cells[5].textContent.toLowerCase();
+            let status = row.getAttribute('data-status');
+            let price = parseFloat(row.getAttribute('data-price')) || 0;
+
+            let matchSearch = idText.includes(searchValue) || 
+                              userText.includes(searchValue) || 
+                              addressText.includes(searchValue);
+            
+            let matchStatus = (statusValue === "all") || (status === statusValue);
+            let matchPrice = true;
+
+            if(priceValue === "0-500") matchPrice = price <= 500000;
+            else if(priceValue === "500-1000") matchPrice = price > 500000 && price <= 1000000;
+            else if(priceValue === "1000+") matchPrice = price > 1000000;
+
+            row.style.display = (matchSearch && matchStatus && matchPrice) ? "" : "none";
+        });
+    }
+
+    searchInput.addEventListener('keyup', filterTable);
+    statusFilter.addEventListener('change', filterTable);
+    priceFilter.addEventListener('change', filterTable);
+
+    const colorMap = {
+        'Chờ xác nhận': { bg: '#fff4e6', text: '#fd7e14' },
+        'Chờ xử lý': { bg: '#e7f5ff', text: '#228be6' },
+        'Hoàn thành': { bg: '#ebfbee', text: '#40c057' },
+        'Đã hủy': { bg: '#fff5f5', text: '#fa5252' }
+    };
+
+    function updateStyle(select) {
+        const style = colorMap[select.value];
+        if (style) {
+            select.style.backgroundColor = style.bg;
+            select.style.color = style.text;
+            select.style.borderColor = style.text;
+        }
+    }
+
+    document.querySelectorAll('.status-updater').forEach(select => {
+        updateStyle(select);
+        select.addEventListener('change', function() {
+            const orderId = this.getAttribute('data-id');
+            const newStatus = this.value;
+            const loader = document.getElementById(`loader-${orderId}`);
+            loader.classList.remove('d-none');
+            this.disabled = true;
+
+            fetch(`/admin/don-hang/${orderId}/update-status`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ status: newStatus })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    this.closest('tr').setAttribute('data-status', newStatus);
+                    updateStyle(this);
+                }
+            })
+            .finally(() => {
+                loader.classList.add('d-none');
+                this.disabled = false;
+            });
+        });
+    });
+});
+</script>
+{% endblock %}

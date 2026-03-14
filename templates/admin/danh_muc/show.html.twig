@@ -1,0 +1,63 @@
+{% extends 'admin/admin_base.html.twig' %}
+
+{% block title %}Chi tiết danh mục{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold" style="color: var(--primary);">
+                📂 Chi tiết danh mục
+            </h3>
+            <small class="text-muted">
+                Thông tin chi tiết của danh mục sản phẩm
+            </small>
+        </div>
+
+        <a href="{{ path('app_admin_danh_muc_index') }}" class="btn btn-light-primary">
+            ← Quay lại danh sách
+        </a>
+    </div>
+
+    <!-- Card Detail -->
+    <div class="card p-4">
+
+        <div class="row mb-3">
+            <div class="col-md-3 text-muted fw-semibold">
+                ID
+            </div>
+            <div class="col-md-9">
+                #{{ danh_muc.id }}
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="row mb-3">
+            <div class="col-md-3 text-muted fw-semibold">
+                Tên danh mục
+            </div>
+            <div class="col-md-9 fs-5 fw-bold" style="color: var(--primary);">
+                {{ danh_muc.tenDanhMuc }}
+            </div>
+        </div>
+
+        <hr>
+
+        <div class="d-flex gap-3 mt-4">
+
+            <a href="{{ path('app_admin_danh_muc_edit', {'id': danh_muc.id}) }}"
+               class="btn btn-primary">
+                ✏️ Chỉnh sửa
+            </a>
+
+            {{ include('admin/danh_muc/_delete_form.html.twig') }}
+
+        </div>
+
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+<style>
+.custom-navbar {
+    background: #ffffff;
+    padding: 12px 25px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border-bottom: 1px solid #eee;
+}
+
+.navbar-title {
+    font-weight: 700;
+    font-size: 18px;
+    color: #4f6f52;
+}
+
+/* BURGER BUTTON */
+.burger-btn {
+    width: 45px;
+    height: 45px;
+    border-radius: 12px;
+    border: none;
+    background: #d5f9d8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+}
+
+.burger-btn i {
+    font-size: 22px;
+    color: #4f6f52;
+}
+
+.burger-btn:hover {
+    background: #739072;
+}
+
+.burger-btn:hover i {
+    color: white;
+}
+
+/* ADMIN BADGE */
+.admin-badge {
+    background:#d5f9d8;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 500;
+    color: #3a4f3c;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* LOGOUT BUTTON */
+.btn-logout {
+    background: #dc3545;
+    color: white;
+    border-radius: 12px;
+    padding: 8px 14px;
+    border: none;
+    transition: 0.3s;
+}
+
+.btn-logout:hover {
+    background: #b02a37;
+}
+</style>
+
+<header class="custom-navbar">
+    <nav class="navbar navbar-expand">
+
+        <div class="container-fluid d-flex align-items-center">
+
+            <!-- Toggle Sidebar -->
+            <button class="burger-btn me-3">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <!-- Title -->
+            <div class="navbar-title">
+                🌾 Hệ thống quản trị Fshop
+            </div>
+
+            <!-- Right Side -->
+            <div class="ms-auto d-flex align-items-center gap-3">
+
+                <div class="admin-badge">
+                    <i class="bi bi-person-circle"></i>
+                    <span>Xin chào, Admin</span>
+                </div>
+
+                <!-- Logout -->
+                <a href="{{ path('app_logout') }}" class="btn btn-logout">
+                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                </a>
+
+            </div>
+
+        </div>
+    </nav>
+</header>

@@ -1,0 +1,247 @@
+{% extends 'admin/admin_base.html.twig' %}
+
+{% block title %}Quản lý danh mục{% endblock %}
+
+{% block body %}
+<style>
+:root {
+    --primary-green: #4f6f52;
+    --soft-green: #2f8437;
+    --light-beige: #f5f1e8;
+    --earth: #3a4f3c;
+    --accent-yellow: #ffcc00;
+}
+
+/* WRAPPER ĐỒNG BỘ */
+.page-wrapper {
+    background: #d5f9d8;
+    padding: 40px;
+    border-radius: 18px;
+    min-height: 100vh;
+}
+
+/* HEADER */
+.page-header {
+    margin-bottom: 30px;
+}
+
+.title {
+    color: var(--primary-green);
+    font-weight: 700;
+}
+
+/* FILTER BOX ĐỒNG BỘ */
+.filter-box {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+}
+
+.filter-box label {
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--earth);
+    display: block;
+}
+
+.form-control, .form-select {
+    border-radius: 12px;
+    padding: 10px 14px;
+    border: 1px solid #dee2e6;
+}
+
+/* BUTTONS ĐỒNG BỘ */
+.btn-green {
+    background: var(--soft-green);
+    color: white !important;
+    border-radius: 12px;
+    padding: 10px 24px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    border: none;
+}
+
+.btn-green:hover {
+    background: var(--earth);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* TABLE ĐỒNG BỘ */
+.table-wrapper {
+    background: white;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table thead {
+    background: #2f8437;
+    color: white;
+}
+
+.table thead th {
+    font-weight: 500;
+    border: none;
+    padding: 15px;
+}
+
+.table tbody tr:hover {
+    background: #f3f7f2;
+}
+
+/* BADGE THỐNG KÊ */
+.count-badge {
+    background: #e8f5e9;
+    color: var(--soft-green);
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+}
+
+/* ACTION BUTTONS (Dùng lại style icon mini) */
+.action-icon {
+    width: 35px;
+    height: 35px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    margin-left: 5px;
+    transition: 0.2s;
+    text-decoration: none;
+    border: none;
+}
+.action-icon.edit { background: #fff8e1; color: #f9a825; }
+.action-icon.delete { background: #ffebee; color: #c62828; }
+.action-icon:hover { transform: translateY(-2px); opacity: 0.85; }
+</style>
+
+<div class="page-wrapper">
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="title">📂 Quản lý danh mục</h2>
+            <small class="text-muted">Phân loại và tổ chức danh sách nông sản</small>
+        </div>
+
+        <a href="{{ path('app_admin_danh_muc_new') }}" class="btn-green">
+            + Thêm danh mục
+        </a>
+    </div>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success border-0 shadow-sm rounded-4 mb-4">
+            ✅ {{ message }}
+        </div>
+    {% endfor %}
+
+    <div class="filter-box">
+        <div class="row g-3">
+            <div class="col-md-7">
+                <label>Tìm kiếm</label>
+                <input type="text" id="searchInput" class="form-control" placeholder="Nhập tên danh mục cần tìm...">
+            </div>
+            <div class="col-md-5">
+                <label>Lọc theo số lượng</label>
+                <select id="productFilter" class="form-select">
+                    <option value="all">Tất cả quy mô</option>
+                    <option value="0">Chưa có sản phẩm</option>
+                    <option value="1-5">Quy mô nhỏ (1-5 SP)</option>
+                    <option value="6-10">Quy mô vừa (6-10 SP)</option>
+                    <option value="10+">Quy mô lớn (>10 SP)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="table align-middle" id="categoryTable">
+            <thead>
+                <tr>
+                    <th style="width: 100px;">ID</th>
+                    <th>Tên danh mục</th>
+                    <th>Thống kê sản phẩm</th>
+                    <th class="text-end">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for dm in danh_mucs %}
+                <tr data-count="{{ dm.sanPhams|length }}">
+                    <td class="fw-bold text-muted">#{{ dm.id }}</td>
+                    <td>
+                        <div class="fw-bold" style="color: var(--primary-green); font-size: 1.05rem;">
+                            {{ dm.tenDanhMuc }}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="count-badge">
+                            📦 {{ dm.sanPhams|length }} sản phẩm
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ path('app_admin_danh_muc_edit', {'id': dm.id}) }}" class="action-icon edit" title="Sửa">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+
+                        <form method="post" action="{{ path('app_admin_danh_muc_delete', {'id': dm.id}) }}" 
+                              class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa danh mục này?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ dm.id) }}">
+                            <button class="action-icon delete" title="Xóa">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="4" class="text-center py-5 text-muted">
+                        <div style="font-size: 40px;">🌱</div>
+                        Chưa có dữ liệu danh mục.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+const searchInput = document.getElementById('searchInput');
+const productFilter = document.getElementById('productFilter');
+const rows = document.querySelectorAll('#categoryTable tbody tr');
+
+function filterTable() {
+    const searchValue = searchInput.value.toLowerCase();
+    const filterValue = productFilter.value;
+
+    rows.forEach(row => {
+        const categoryName = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+        const productCount = parseInt(row.getAttribute('data-count'));
+
+        const matchSearch = categoryName.includes(searchValue);
+        let matchFilter = true;
+
+        if (filterValue === "0") matchFilter = (productCount === 0);
+        else if (filterValue === "1-5") matchFilter = (productCount >= 1 && productCount <= 5);
+        else if (filterValue === "6-10") matchFilter = (productCount >= 6 && productCount <= 10);
+        else if (filterValue === "10+") matchFilter = (productCount > 10);
+
+        row.style.display = (matchSearch && matchFilter) ? "" : "none";
+    });
+}
+
+searchInput.addEventListener('keyup', filterTable);
+productFilter.addEventListener('change', filterTable);
+</script>
+{% endblock %}

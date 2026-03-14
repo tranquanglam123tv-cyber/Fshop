@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit MaGiamGia{% endblock %}
+
+{% block body %}
+    <h1>Edit MaGiamGia</h1>
+
+    {{ include('ma_giam_gia/_form.html.twig', {'button_label': 'Update'}) }}
+
+    <a href="{{ path('app_ma_giam_gia_index') }}">back to list</a>
+
+    {{ include('ma_giam_gia/_delete_form.html.twig') }}
+{% endblock %}

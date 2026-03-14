@@ -1,0 +1,103 @@
+{% extends 'admin/admin_base.html.twig' %}
+
+{% block title %}Chi tiết đơn hàng #{{ don_hang.id }}{% endblock %}
+
+{% block body %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-primary">📑 Chi tiết đơn hàng #{{ don_hang.id }}</h3>
+            <p class="text-muted">Ngày đặt: {{ don_hang.ngayDat|date('d/m/Y H:i:s') }}</p>
+        </div>
+        <div>
+            <a href="{{ path('app_admin_don_hang_index') }}" class="btn btn-outline-secondary px-4">
+                ← Quay lại danh sách
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm mb-4" style="border-radius: 15px;">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">👤 Thông tin khách hàng</h5>
+                    <hr>
+                    <p><strong>Họ tên:</strong> {{ don_hang.nguoiDung.hoTen ?? 'Khách vãng lai' }}</p>
+                    <p><strong>Số điện thoại:</strong> {{ don_hang.nguoiDung.soDienThoai ?? 'Chưa cập nhật' }}</p>
+                    <p><strong>Địa chỉ nhận hàng:</strong><br>
+                        <span class="text-muted">{{ don_hang.diaChiGiaoHang }}</span>
+                    </p>
+                    <p><strong>Trạng thái hiện tại:</strong> 
+                        <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">
+                            {{ don_hang.trangThai }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm" style="border-radius: 15px;">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">🛒 Danh sách sản phẩm</h5>
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set tong_sl = 0 %}
+                                {% for ct in don_hang.chiTietDonHangs %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img src="{{ asset('uploads/sanpham/' ~ ct.sanPham.hinhAnh) }}" 
+                                                     alt="{{ ct.sanPham.tenSp }}" 
+                                                     style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;"
+                                                     class="me-3">
+                                                <div>
+                                                    <div class="fw-bold">{{ ct.sanPham.tenSp }}</div>
+                                                    <small class="text-muted">Mã SP: {{ ct.sanPham.maSp }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">{{ ct.soLuong }}</td>
+                                        <td class="text-end">{{ ct.donGia|number_format(0, ',', '.') }}đ</td>
+                                        <td class="text-end fw-bold">{{ ct.thanhTien|number_format(0, ',', '.') }}đ</td>
+                                    </tr>
+                                    {% set tong_sl = tong_sl + ct.soLuong %}
+                                {% else %}
+                                    <tr><td colspan="4" class="text-center text-muted">Đơn hàng này chưa có sản phẩm.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold">Tổng số lượng:</td>
+                                    <td class="text-end fw-bold">{{ tong_sl }}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold text-primary" style="font-size: 1.2rem;">TỔNG CỘNG:</td>
+                                    <td class="text-end fw-bold text-primary" style="font-size: 1.2rem;">
+                                        {{ don_hang.tongTien|number_format(0, ',', '.') }}đ
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 p-3 bg-light rounded-3 border">
+                <small class="text-muted italic">
+                    * Lưu ý: Mọi thay đổi về trạng thái đơn hàng sẽ được gửi thông báo đến tài khoản của khách hàng ngay lập tức.
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

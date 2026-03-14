@@ -1,0 +1,60 @@
+{% for san_pham in san_phams %}
+<tr class="align-middle">
+    <td class="fw-bold">#{{ san_pham.id }}</td>
+    <td>
+        <div class="position-relative d-inline-block" style="width: 60px; height: 60px;">
+            <label for="quick-file-{{ san_pham.id }}" class="m-0 p-0 cursor-pointer">
+                <img src="{{ asset('uploads/' ~ (san_pham.hinhAnh ?: 'default.jpg')) }}" 
+                     id="img-display-{{ san_pham.id }}"
+                     style="width: 60px; height: 60px; object-fit: cover; border-radius: 12px;" 
+                     class="border shadow-sm">
+                
+                <div class="position-absolute bg-success text-white rounded-circle d-flex align-items-center justify-content-center shadow" 
+                     style="width: 22px; height: 22px; border: 2px solid white; bottom: -5px; right: -5px;">
+                    <i class="bi bi-camera-fill" style="font-size: 10px;"></i>
+                </div>
+            </label>
+            <input type="file" id="quick-file-{{ san_pham.id }}" class="d-none quick-upload-input" data-id="{{ san_pham.id }}" accept="image/*">
+        </div>
+    </td>
+    <td class="fw-bold text-success">{{ san_pham.tenSP }}</td>
+    <td><span class="badge bg-light text-dark">{{ san_pham.giaSP|number_format(0, ',', '.') }} đ</span></td>
+    <td>{{ san_pham.xuatXu }}</td>
+    
+    <td>
+        {# LOGIC ĐỔI MÀU THEO SỐ LƯỢNG #}
+        {% set qty = san_pham.soLuong %}
+        {% set stockStyle = '' %}
+        
+        {% if qty < 10 %}
+            {% set stockStyle = 'background-color: #ffebee; color: #c62828; border: 1px solid #ffcdd2;' %}
+        {% elseif qty >= 11 and qty <= 50 %}
+            {% set stockStyle = 'background-color: #fff8e1; color: #f9a825; border: 1px solid #ffecb3;' %}
+        {% else %}
+            {% set stockStyle = 'background-color: #e8f5e9; color: #1b5e20; border: 1px solid #c8e6c9;' %}
+        {% endif %}
+
+        <span class="badge" style="{{ stockStyle }} font-weight: 700; padding: 6px 10px;">
+            {{ qty }}
+        </span>
+    </td>
+
+    <td><span class="text-muted">{{ san_pham.danhMuc.tenDanhMuc }}</span></td>
+
+    <td>
+        <div class="d-flex gap-2">
+            <a href="{{ path('app_admin_san_pham_edit', {'id': san_pham.id}) }}" class="btn btn-sm btn-outline-success rounded-pill">
+                <i class="bi bi-pencil"></i>
+            </a>
+            <form method="post" action="{{ path('app_admin_san_pham_delete', {'id': san_pham.id}) }}" onsubmit="return confirm('Xoá sản phẩm này?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ san_pham.id) }}">
+                <button class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i></button>
+            </form>
+        </div>
+    </td>
+</tr>
+{% else %}
+<tr>
+    <td colspan="8" class="text-center py-4 text-muted">Không có sản phẩm nào.</td>
+</tr>
+{% endfor %}

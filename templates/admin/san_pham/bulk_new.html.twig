@@ -1,0 +1,150 @@
+{% extends 'admin/admin_base.html.twig' %}
+
+{% block title %}Nhập sản phẩm hàng loạt{% endblock %}
+
+{% block body %}
+<style>
+    .page-wrapper { background: #d5f9d8; padding: 20px; border-radius: 18px; }
+    .btn-green { background: #2f8437; color: white; border-radius: 12px; padding: 10px 20px; border: none; font-weight: bold; }
+    .btn-green:hover { background: #3a4f3c; color: white; }
+    .table-wrapper { background: white; border-radius: 18px; overflow-x: auto; box-shadow: 0 8px 25px rgba(0,0,0,0.05); }
+    .form-control-sm, .form-select-sm { border-radius: 6px; min-width: 100px; font-size: 12px; }
+    .sticky-col { position: sticky; left: 0; background: white; z-index: 1; border-right: 2px solid #dee2e6 !important; }
+    thead th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; }
+    .product-row:hover td { background-color: #f8fff9; }
+</style>
+
+<div class="page-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-success m-0">📝 Nhập sản phẩm nhanh (Full thông tin)</h2>
+            <small class="text-secondary">Mã SP: [Tên]-[Xuất xứ]-[Giống]-[Số]</small>
+        </div>
+        <a href="{{ path('app_admin_san_pham_index') }}" class="btn btn-light border shadow-sm">Quay lại</a>
+    </div>
+
+    <form action="{{ path('app_admin_san_pham_save_bulk') }}" method="POST">
+        <div class="table-wrapper">
+            <table class="table table-hover align-middle mb-0" id="bulkTable" style="min-width: 1800px;">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="sticky-col" style="width: 150px;">Tên SP (*)</th>
+                        <th>Mã SP</th>
+                        <th>Giá (đ)</th>
+                        <th>Số lượng</th>
+                        <th>Đơn vị tính</th>
+                        <th>Xuất xứ</th>
+                        <th>Giống loại</th>
+                        <th>Khối lượng</th>
+                        <th>Bảo quản</th>
+                        <th>Hạn sử dụng</th>
+                        <th>Danh mục</th>
+                        <th>Mô tả tóm tắt</th>
+                        <th class="text-center">Xóa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="product-row">
+                        <td class="sticky-col">
+                            <input type="text" name="products[0][tenSP]" class="form-control form-control-sm border-success" required placeholder="Tên sản phẩm...">
+                        </td>
+                        <td>
+                            <input type="text" name="products[0][maSP]" class="form-control form-control-sm bg-light" placeholder="Tên-Xuất xứ-Giống-Số">
+                        </td>
+                        <td>
+                            <input type="number" name="products[0][giaSP]" class="form-control form-control-sm" value="0">
+                        </td>
+                        <td>
+                            <input type="number" name="products[0][soLuong]" class="form-control form-control-sm" value="1">
+                        </td>
+                        <td>
+                            <input type="text" name="products[0][donViTinh]" class="form-control form-control-sm" value="Kg">
+                        </td>
+                        <td>
+                            <input type="text" name="products[0][xuatXu]" class="form-control form-control-sm" value="Việt Nam">
+                        </td>
+                        <td>
+                            <input type="text" name="products[0][giongLoai]" class="form-control form-control-sm" placeholder="VD: Loại 1">
+                        </td>
+                        <td>
+                            <input type="text" name="products[0][khoiLuong]" class="form-control form-control-sm" placeholder="VD: 500g/túi">
+                        </td>
+                        <td>
+                            <input type="text" name="products[0][baoQuan]" class="form-control form-control-sm" value="Nơi khô ráo">
+                        </td>
+                        <td>
+                            <input type="date" name="products[0][hanSuDung]" class="form-control form-control-sm" value="{{ "now"|date_modify("+6 months")|date("Y-m-d") }}">
+                        </td>
+                        <td>
+                            <select name="products[0][danhMuc]" class="form-select form-select-sm">
+                                {% for dm in danh_mucs %}
+                                    <option value="{{ dm.id }}">{{ dm.tenDanhMuc }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td>
+                            <input type="text" name="products[0][moTa]" class="form-control form-control-sm" placeholder="Thông tin thêm...">
+                        </td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-outline-danger btn-sm remove-row border-0">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="p-3 bg-white border shadow-sm mt-3 border-radius-12 d-flex justify-content-between align-items-center" style="border-radius: 15px;">
+            <button type="button" id="addRow" class="btn btn-outline-primary shadow-sm">
+                <i class="bi bi-plus-circle-fill me-1"></i> Thêm dòng mới
+            </button>
+            <div class="text-end">
+                <span class="text-muted me-3">Vui lòng kiểm tra kỹ trước khi lưu</span>
+                <button type="submit" class="btn btn-green shadow">
+                    🚀 LƯU TOÀN BỘ SẢN PHẨM
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+let rowIdx = 1;
+
+// Hàm thêm dòng mới
+document.getElementById('addRow').addEventListener('click', function() {
+    const tbody = document.querySelector('#bulkTable tbody');
+    const firstRow = document.querySelector('.product-row');
+    const newRow = firstRow.cloneNode(true);
+    
+    // Reset và cập nhật name cho tất cả các input/select
+    newRow.querySelectorAll('input, select').forEach(element => {
+        // Cập nhật index name: products[0][...] -> products[1][...]
+        element.name = element.name.replace(/\[\d+\]/, `[${rowIdx}]`);
+        
+        // Xóa giá trị cũ cho các trường text, giữ mặc định cho các trường khác
+        if (element.type === 'text' && !element.name.includes('donViTinh') && !element.name.includes('xuatXu') && !element.name.includes('baoQuan')) {
+            element.value = '';
+        }
+        if (element.type === 'number' && element.name.includes('giaSP')) element.value = '0';
+        if (element.type === 'number' && element.name.includes('soLuong')) element.value = '1';
+    });
+
+    tbody.appendChild(newRow);
+    rowIdx++;
+});
+
+// Hàm xóa dòng
+document.addEventListener('click', function(e) {
+    if (e.target.closest('.remove-row')) {
+        const rows = document.querySelectorAll('.product-row');
+        if (rows.length > 1) {
+            e.target.closest('tr').remove();
+        } else {
+            alert('Phải có ít nhất 1 sản phẩm!');
+        }
+    }
+});
+</script>
+{% endblock %}

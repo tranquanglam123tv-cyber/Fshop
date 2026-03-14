@@ -1,0 +1,72 @@
+{% extends 'admin/admin_base.html.twig' %}
+
+{% block title %}Tạo đơn hàng{% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --primary-green: #4f6f52;
+        --soft-green: #5eba7d;
+        --bg-light: #d5f9d8;
+    }
+
+    .page-wrapper {
+        background: var(--bg-light);
+        padding: 20px; /* Giảm padding ngoại vi */
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .custom-card {
+        background: white;
+        border-radius: 25px; /* Bo góc vừa phải */
+        width: 100%;
+        max-width: 650px; /* Thu hẹp chiều ngang đáng kể */
+        padding: 25px; /* Thu nhỏ padding nội khu */
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+    }
+
+    .inner-header {
+        background: var(--soft-green);
+        border-radius: 18px;
+        padding: 20px;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .icon-circle {
+        width: 45px;
+        height: 45px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    .header-text h3 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+    .header-text p { margin: 0; opacity: 0.85; font-size: 0.8rem; }
+</style>
+
+<div class="page-wrapper">
+    <div class="custom-card">
+        <div class="inner-header">
+            <div class="icon-circle">📦</div>
+            <div class="header-text">
+                <h3>Tạo đơn hàng</h3>
+                <p>Thiết lập thông tin đơn mới</p>
+            </div>
+        </div>
+
+        <div class="form-content">
+            {{ include('admin/don_hang/_form.html.twig') }}
+        </div>
+    </div>
+</div>
+{% endblock %}
