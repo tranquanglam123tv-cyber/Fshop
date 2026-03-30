@@ -15,6 +15,21 @@ class MaGiamGiaRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, MaGiamGia::class);
     }
+    
+    public function findValidCode(string $code): ?MaGiamGia
+{
+    $now = new \DateTimeImmutable();
+    return $this->createQueryBuilder('m')
+        ->where('m.code = :code')
+        ->andWhere('m.trangThai = :status')
+        ->andWhere('m.ngayBatDau <= :now')
+        ->andWhere('m.ngayKetThuc >= :now')
+        ->setParameter('code', $code)
+        ->setParameter('status', 'Hoạt động')
+        ->setParameter('now', $now)
+        ->getQuery()
+        ->getOneOrNullResult();
+}
 
     //    /**
     //     * @return MaGiamGia[] Returns an array of MaGiamGia objects

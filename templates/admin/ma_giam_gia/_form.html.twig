@@ -1,4 +1,49 @@
+{# templates/admin/ma_giam_gia/_form.html.twig #}
+
 {{ form_start(form) }}
-    {{ form_widget(form) }}
-    <button class="btn">{{ button_label|default('Save') }}</button>
+    {# Hiển thị thông báo lỗi tổng quát nếu có #}
+    {% if not form.vars.valid %}
+        <div class="alert alert-danger rounded-3">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> 
+            Vui lòng kiểm tra lại các thông tin bên dưới!
+        </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="fw-bold mb-1">Mã Code</label>
+            {{ form_widget(form.code, {'attr': {'class': 'form-control rounded-3', 'placeholder': 'VD: KM_HE2026'}}) }}
+            <small class="text-muted">Nhập mã khách hàng sẽ điền khi thanh toán</small>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="fw-bold mb-1">Loại giảm giá</label>
+            {{ form_widget(form.loaiGiam, {'attr': {'class': 'form-select rounded-3'}}) }}
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="fw-bold mb-1">Giá trị giảm</label>
+            {{ form_widget(form.giaTri, {'attr': {'class': 'form-control rounded-3', 'placeholder': 'VD: 10 (cho 10%) hoặc 50000 (cho 50k)'}}) }}
+            {{ form_errors(form.giaTri) }}
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="fw-bold mb-1">Trạng thái</label>
+            {{ form_widget(form.trangThai, {'attr': {'class': 'form-select rounded-3'}}) }}
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="fw-bold mb-1">Ngày bắt đầu</label>
+            {{ form_widget(form.ngayBatDau, {'attr': {'class': 'form-control rounded-3'}}) }}
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <label class="fw-bold mb-1">Ngày kết thúc</label>
+            {{ form_widget(form.ngayKetThuc, {'attr': {'class': 'form-control rounded-3'}}) }}
+        </div>
+    </div>
+
+    <button class="btn btn-green w-100 mt-4 py-3 shadow-sm" style="background: #2f8437; color: white; border-radius: 12px; font-weight: 600;">
+        <i class="bi bi-cloud-check-fill me-2"></i> {{ button_label|default('Xác nhận và Lưu mã') }}
+    </button>
 {{ form_end(form) }}

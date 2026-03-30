@@ -1,46 +1,25 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}MaGiamGia{% endblock %}
+{# templates/admin/ma_giam_gia/show.html.twig #}
+{% extends 'admin/admin_base.html.twig' %}
 
 {% block body %}
-    <h1>MaGiamGia</h1>
+<div class="page-wrapper" style="background: #d5f9d8; padding: 40px; border-radius: 18px; min-height: 100vh;">
+    <div class="form-container" style="background: white; padding: 30px; border-radius: 18px; box-shadow: 0 8px 25px rgba(0,0,0,0.05);">
+        <h3 class="fw-bold mb-4" style="color: #4f6f52;">🎫 Chi tiết mã: {{ ma_giam_gia.code }}</h3>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ ma_giam_gium.id }}</td>
-            </tr>
-            <tr>
-                <th>Code</th>
-                <td>{{ ma_giam_gium.code }}</td>
-            </tr>
-            <tr>
-                <th>LoaiGiam</th>
-                <td>{{ ma_giam_gium.loaiGiam }}</td>
-            </tr>
-            <tr>
-                <th>GiaTri</th>
-                <td>{{ ma_giam_gium.giaTri }}</td>
-            </tr>
-            <tr>
-                <th>NgayBatDau</th>
-                <td>{{ ma_giam_gium.ngayBatDau ? ma_giam_gium.ngayBatDau|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>NgayKetThuc</th>
-                <td>{{ ma_giam_gium.ngayKetThuc ? ma_giam_gium.ngayKetThuc|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>TrangThai</th>
-                <td>{{ ma_giam_gium.trangThai }}</td>
-            </tr>
-        </tbody>
-    </table>
+        <table class="table table-bordered">
+            <tbody>
+                <tr><th width="30%">ID</th><td>#{{ ma_giam_gia.id }}</td></tr>
+                <tr><th>Loại giảm giá</th><td>{{ ma_giam_gia.loaiGiam == 'percent' ? 'Phần trăm (%)' : 'Tiền mặt (đ)' }}</td></tr>
+                <tr><th>Giá trị</th><td>{{ ma_giam_gia.giaTri|number_format(0, ',', '.') }}</td></tr>
+                <tr><th>Hiệu lực</th><td>{{ ma_giam_gia.ngayBatDau|date('d/m/Y') }} - {{ ma_giam_gia.ngayKetThuc|date('d/m/Y') }}</td></tr>
+                <tr><th>Trạng thái</th><td><span class="badge bg-success">{{ ma_giam_gia.trangThai }}</span></td></tr>
+            </tbody>
+        </table>
 
-    <a href="{{ path('app_ma_giam_gia_index') }}">back to list</a>
-
-    <a href="{{ path('app_ma_giam_gia_edit', {'id': ma_giam_gium.id}) }}">edit</a>
-
-    {{ include('ma_giam_gia/_delete_form.html.twig') }}
+        <div class="d-flex gap-2 mt-4">
+            <a href="{{ path('app_admin_ma_giam_gia_index') }}" class="btn btn-secondary">Quay lại</a>
+            <a href="{{ path('app_admin_ma_giam_gia_edit', {'id': ma_giam_gia.id}) }}" class="btn btn-warning">Chỉnh sửa</a>
+        </div>
+    </div>
+</div>
 {% endblock %}

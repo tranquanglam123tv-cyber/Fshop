@@ -1,13 +1,42 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin/admin_base.html.twig' %}
 
-{% block title %}Edit MaGiamGia{% endblock %}
+{% block title %}Chỉnh sửa mã giảm giá{% endblock %}
 
 {% block body %}
-    <h1>Edit MaGiamGia</h1>
+<style>
+    :root { --soft-green: #2f8437; --earth: #3a4f3c; }
+    .page-wrapper { background: #d5f9d8; padding: 40px; border-radius: 18px; min-height: 100vh; }
+    .form-container { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+    .title { color: #4f6f52; font-weight: 800; font-size: 1.8rem; }
+    .btn-back { 
+        color: #4f6f52 !important; 
+        text-decoration: none; 
+        display: inline-flex; 
+        align-items: center; 
+        gap: 8px;
+        transition: 0.3s;
+        font-weight: 500;
+    }
+    .btn-back:hover { transform: translateX(-5px); }
+</style>
 
-    {{ include('ma_giam_gia/_form.html.twig', {'button_label': 'Update'}) }}
+<div class="page-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{{ path('app_admin_ma_giam_gia_index') }}" class="btn-back">
+            <i class="bi bi-arrow-left"></i> Quay lại danh sách
+        </a>
+        {# Nút xóa nằm gọn bên góc phải #}
+        {{ include('admin/ma_giam_gia/_delete_form.html.twig') }}
+    </div>
 
-    <a href="{{ path('app_ma_giam_gia_index') }}">back to list</a>
+    <div class="form-container">
+        <div class="mb-4">
+            <h2 class="title">📝 Cập nhật mã giảm giá</h2>
+            <p class="text-muted">Chỉnh sửa thông tin mã: <strong style="color: var(--soft-green);">{{ ma_giam_gia.code }}</strong></p>
+        </div>
 
-    {{ include('ma_giam_gia/_delete_form.html.twig') }}
+        {# Form dùng chung đã có các placeholder hướng dẫn #}
+        {{ include('admin/ma_giam_gia/_form.html.twig', {'button_label': 'Cập nhật thay đổi'}) }}
+    </div>
+</div>
 {% endblock %}

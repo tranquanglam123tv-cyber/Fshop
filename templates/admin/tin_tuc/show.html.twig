@@ -1,38 +1,51 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin/admin_base.html.twig' %}
 
-{% block title %}TinTuc{% endblock %}
+{% block title %}Chi tiết tin tức{% endblock %}
 
 {% block body %}
-    <h1>TinTuc</h1>
+<style>
+    :root { --soft-green: #2f8437; --primary-green: #4f6f52; }
+    .page-wrapper { background: #d5f9d8; padding: 40px; border-radius: 18px; min-height: 100vh; }
+    .form-container { background: white; padding: 40px; border-radius: 18px; box-shadow: 0 8px 25px rgba(0,0,0,0.05); }
+    .detail-label { font-weight: 700; color: var(--primary-green); width: 150px; }
+    .content-box { background: #f9fbf9; padding: 20px; border-radius: 12px; border-left: 4px solid var(--soft-green); }
+</style>
 
-    <table class="table">
-        <tbody>
-            <tr>
-                <th>Id</th>
-                <td>{{ tin_tuc.id }}</td>
-            </tr>
-            <tr>
-                <th>TieuDe</th>
-                <td>{{ tin_tuc.tieuDe }}</td>
-            </tr>
-            <tr>
-                <th>NgayDang</th>
-                <td>{{ tin_tuc.ngayDang ? tin_tuc.ngayDang|date('Y-m-d H:i:s') : '' }}</td>
-            </tr>
-            <tr>
-                <th>HinhAnh</th>
-                <td>{{ tin_tuc.hinhAnh }}</td>
-            </tr>
-            <tr>
-                <th>NoiDung</th>
-                <td>{{ tin_tuc.noiDung }}</td>
-            </tr>
-        </tbody>
-    </table>
+<div class="page-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a href="{{ path('app_admin_tin_tuc_app_admin_tin_tuc_index') }}" class="btn btn-light border-0 shadow-sm px-3" style="border-radius:12px;">
+            <i class="bi bi-arrow-left"></i> Quay lại
+        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ path('app_admin_tin_tuc_app_tin_tuc_edit', {'id': tin_tuc.id}) }}" class="btn btn-warning px-4" style="border-radius:12px; color: white;">
+                <i class="bi bi-pencil-square"></i> Sửa
+            </a>
+        </div>
+    </div>
 
-    <a href="{{ path('app_tin_tuc_index') }}">back to list</a>
+    <div class="form-container">
+        <h2 class="fw-bold mb-4" style="color: var(--soft-green);">📰 {{ tin_tuc.tieuDe }}</h2>
+        
+        <div class="mb-4">
+            <div class="d-flex mb-2">
+                <span class="detail-label">Mã tin:</span>
+                <span class="text-muted">#{{ tin_tuc.id }}</span>
+            </div>
+            <div class="d-flex mb-2">
+                <span class="detail-label">Ngày đăng:</span>
+                <span>{{ tin_tuc.ngayDang|date('d/m/Y H:i') }}</span>
+            </div>
+        </div>
 
-    <a href="{{ path('app_tin_tuc_edit', {'id': tin_tuc.id}) }}">edit</a>
+        <div class="mb-4 text-center">
+            <p class="detail-label w-100 text-start">Hình ảnh đại diện:</p>
+            <img src="{{ asset('uploads/' ~ tin_tuc.hinhAnh) }}" class="img-fluid rounded-4 shadow-sm" style="max-height: 300px;">
+        </div>
 
-    {{ include('tin_tuc/_delete_form.html.twig') }}
+        <div class="mb-2 detail-label">Nội dung bài viết:</div>
+        <div class="content-box">
+            {{ tin_tuc.noiDung|raw }}
+        </div>
+    </div>
+</div>
 {% endblock %}

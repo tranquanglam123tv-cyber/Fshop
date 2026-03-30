@@ -1,81 +1,146 @@
 {% extends 'base.html.twig' %}
 
+{% block title %}Trang chủ - Fshop Fresh Fruit{% endblock %}
+
 {% block body %}
+<style>
+    :root { --fshop-green: #52b788; --fshop-dark: #1b4332; }
+    body { background: #f9fffb; }
 
-<section style="background: linear-gradient(135deg,#e8f5e9,#ffffff); height:70vh; display:flex; align-items:center; justify-content:center; margin-top:50px;">
-    <div class="text-center">
-        <h1 class="fw-bold text-success">Fresh Fruits</h1>
-        <p class="lead">Trái cây nhập khẩu tươi ngon mỗi ngày</p>
-        <a href="#" class="btn btn-success">Mua ngay</a>
+    /* HERO SECTION */
+    .hero-container {
+        position: relative; padding: 60px 0; overflow: hidden;
+        background: linear-gradient(135deg, #f6fff8 0%, #e8f5e9 100%);
+        margin-bottom: 40px;
+    }
+    .hero-title { font-size: 3.5rem; font-weight: 800; color: var(--fshop-dark); line-height: 1.2; }
+    
+    /* PRODUCT CARD - Đã tối ưu */
+    .p-card {
+        background: white; border-radius: 20px; border: 1px solid #eee;
+        transition: all 0.3s ease; position: relative; overflow: hidden;
+        /* Đảm bảo Card luôn full chiều cao cột và dồn nội dung xuống cuối */
+        height: 100%; display: flex; flex-direction: column;
+    }
+    .p-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 10px 20px rgba(82, 183, 136, 0.1);
+        border-color: var(--fshop-green);
+    }
+    .p-img-wrapper {
+        background: #f8fcf9; border-radius: 15px; margin: 8px;
+        /* Ép chiều cao ảnh cố định để Card không bị bung dài */
+        height: 180px; display: flex; align-items: center; justify-content: center;
+        overflow: hidden;
+    }
+    .p-img-wrapper img { 
+        width: 100%; height: 100%; object-fit: cover; /* Giúp ảnh không bị méo */
+        transition: 0.5s; 
+    }
+    .p-card:hover .p-img-wrapper img { transform: scale(1.08); }
 
-        {% if app.user %}
-            <a href="{{ path('app_logout') }}" class="btn btn-outline-danger ms-2">
-                🚪 Đăng xuất
-            </a>
-        {% endif %}
+    .add-btn {
+        background: var(--fshop-green); color: white; border: none;
+        width: 36px; height: 36px; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        transition: 0.2s;
+    }
+    .add-btn:hover { background: var(--fshop-dark); transform: scale(1.1); }
+
+    .section-title { font-weight: 800; position: relative; padding-bottom: 12px; margin-bottom: 25px; }
+    .section-title::after {
+        content: ''; position: absolute; bottom: 0; left: 0;
+        width: 50px; height: 3px; background: var(--fshop-green); border-radius: 10px;
+    }
+    .w-fit { width: fit-content; }
+</style>
+
+{# 1. HERO SECTION #}
+<section class="hero-container">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <span class="badge bg-white text-success rounded-pill px-3 py-2 mb-3 shadow-sm border">🍓 100% Organic & Fresh</span>
+                <h1 class="hero-title mb-4">Ăn Sạch, Sống <span class="text-success">Khỏe</span> Mỗi Ngày.</h1>
+                <p class="text-muted mb-4 fs-5">Cam kết độ tươi ngon từ nông trại sạch VietGAP đến tận bàn ăn của gia đình bạn.</p>
+                <a href="#shop" class="btn btn-success btn-lg rounded-pill px-5 shadow">Mua Ngay</a>
+            </div>
+            <div class="col-lg-6 text-center d-none d-lg-block">
+                <img src="https://cdn-icons-png.flaticon.com/512/3194/3194591.png" class="img-fluid" width="350" style="filter: drop-shadow(0 15px 25px rgba(0,0,0,0.1));">
+            </div>
+        </div>
     </div>
 </section>
 
-
-{# ===== SẢN PHẨM BÁN CHẠY ===== #}
-<div class="container py-5">
-    <h2 class="text-center mb-4">🔥 Sản phẩm bán chạy</h2>
-
-    <div class="row g-4">
-
-        {% for i in 1..8 %}
-            <div class="col-md-3">
-                <div class="card text-center p-3 shadow-sm h-100">
-
-                    <div style="font-size:60px;">
-                        🍎
-                    </div>
-
-                    <h6 class="mt-3">Sản phẩm {{ i }}</h6>
-                    <p class="text-success fw-bold">-- đ</p>
-
-                    <button class="btn btn-outline-success btn-sm">
-                        Thêm vào giỏ
-                    </button>
+{# 2. DANH MỤC #}
+<div class="container mb-5">
+    <div class="row g-3 text-center">
+        {% for cat in categories %}
+            <div class="col-6 col-md-3">
+                <div class="p-3 bg-white rounded-4 shadow-sm border h-100 d-flex align-items-center justify-content-center">
+                    <h6 class="fw-bold m-0 text-success">{{ cat.tenDanhMuc }}</h6>
                 </div>
             </div>
         {% endfor %}
-
     </div>
 </div>
 
+{# 3. DANH SÁCH SẢN PHẨM #}
+<section class="container mb-5" id="shop">
+    <h2 class="section-title text-dark">🔥 Sản phẩm mới về</h2>
+    <div class="row g-3"> {# Giảm g-4 xuống g-3 để khít hơn #}
+        {% for sp in new_products %}
+            <div class="col-6 col-md-4 col-lg-3">
+                {# Thêm p-1 để Card có khoảng thở #}
+                <div class="p-1 h-100">
+                    <div class="p-card p-2 shadow-sm">
+                        <div class="p-img-wrapper">
+                            <img src="{{ asset('uploads/' ~ sp.hinhAnh) }}" onerror="this.src='https://placehold.co/400x400?text=Fruit'">
+                        </div>
+                        <div class="mt-2 px-2 pb-2 flex-grow-1 d-flex flex-column">
+                            <small class="text-muted d-block mb-1">{{ sp.danhMuc.tenDanhMuc|default('Trái cây') }}</small>
+                            <h6 class="fw-bold text-dark mb-1" style="height: 38px; overflow: hidden; line-height: 1.3;">{{ sp.tenSP }}</h6>
+                            
+                            {# Đẩy phần giá và nút xuống cuối Card bằng mt-auto #}
+                            <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+                                <span class="text-success fw-bold fs-5">{{ sp.giaSP|number_format(0, ',', '.') }}đ</span>
+                                <button class="add-btn shadow-sm" title="Thêm vào giỏ"><i class="bi bi-plus-lg"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
 
-{# ===== TIN TỨC ===== #}
-<div class="container py-5">
-    <h2 class="text-center mb-4">📰 Tin tức & Sự kiện</h2>
-
+{# 4. TIN TỨC #}
+<section class="container py-5 border-top">
+    <h2 class="section-title">📰 Tin tức & Sự kiện</h2>
     <div class="row g-4">
-
-        {% for i in 1..4 %}
+        {% for tin in all_news %}
             <div class="col-md-6">
-                <div class="card p-3 shadow-sm h-100">
+                <div class="p-card p-3 shadow-sm border-0 d-flex flex-column h-100">
+                    <img src="{{ asset('uploads/' ~ tin.hinhAnh) }}" 
+                         class="rounded-4 w-100 mb-3" 
+                         style="height: 180px; object-fit: cover;"
+                         onerror="this.src='https://placehold.co/600x400?text=News'">
+                    
+                    <h5 class="fw-bold text-dark mb-1">{{ tin.tieuDe }}</h5>
+                    
+                    <small class="text-success d-block mb-2">
+                        <i class="bi bi-calendar-check"></i> {{ tin.ngayDang|date('d/m/Y') }}
+                    </small>
 
-                    <div style="font-size:50px;" class="text-center">
-                        📰
-                    </div>
-
-                    <h6 class="fw-bold mt-3">
-                        Bài viết {{ i }}
-                    </h6>
-
-                    <p>
-                        Nội dung tin tức đang được cập nhật...
+                    <p class="text-muted small mb-3 flex-grow-1">
+                        {# Cắt chữ an toàn cho tiếng Việt #}
+                        {{ tin.noiDung|striptags|slice(0, 120) }}...
                     </p>
-
-                    <button class="btn btn-success btn-sm">
-                        Xem chi tiết
-                    </button>
-
+                    
+                    <a href="#" class="btn btn-sm btn-outline-success rounded-pill w-fit mt-auto">Đọc tiếp</a>
                 </div>
             </div>
         {% endfor %}
-
     </div>
-</div>
-
+</section>
 {% endblock %}

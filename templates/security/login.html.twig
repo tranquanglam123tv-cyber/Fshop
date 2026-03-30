@@ -1,217 +1,223 @@
-{% extends 'base.html.twig' %}
-
-{% block title %}Fshop Admin Login{% endblock %}
-
-{% block stylesheets %}
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fshop Admin Login</title>
     
-    body {
-        margin: 0;
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        height: 100vh;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #f0f9f1; !important
-        position: relative;
-    }
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        
+        body {
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f0f9f1;
+            position: relative;
+        }
 
-    .bg-animation {
-        position: fixed;
-        top: 0; left: 0; width: 100%; height: 100%;
-        z-index: 0;
-        pointer-events: none;
-    }
+        /* NỀN ANIMATION */
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
 
-    .bg-animation::before,
-    .bg-animation::after {
-        content: "";
-        position: absolute;
-        width: 600px;
-        height: 600px;
-        border-radius: 50%;
-        filter: blur(120px);
-        animation: blobMove 20s ease-in-out infinite alternate;
-    }
+        .bg-animation::before,
+        .bg-animation::after {
+            content: "";
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(120px);
+            animation: blobMove 20s ease-in-out infinite alternate;
+        }
 
-    .bg-animation::before {
-        background: #b7e4c7; !important
-        top: -200px;
-        left: -150px;
-    }
+        .bg-animation::before {
+            background: #b7e4c7;
+            top: -200px;
+            left: -150px;
+        }
 
-    .bg-animation::after {
-        background: #74c69d; !important
-        bottom: -200px;
-        right: -150px;
-    }
+        .bg-animation::after {
+            background: #74c69d;
+            bottom: -200px;
+            right: -150px;
+        }
 
-    @keyframes blobMove {
-        0% { transform: scale(1) translate(0,0); }
-        50% { transform: scale(1.1) translate(50px, -50px); }
-        100% { transform: scale(1) translate(-50px, 50px); }
-    }
+        @keyframes blobMove {
+            0% { transform: scale(1) translate(0,0); }
+            50% { transform: scale(1.1) translate(50px, -50px); }
+            100% { transform: scale(1) translate(-50px, 50px); }
+        }
 
+        /* HIỆU ỨNG TRÁI CÂY */
+        .fruit {
+            position: absolute;
+            font-size: 200px; /* Chỉnh lại size cho vừa mắt */
+            opacity: 0.5;
+            animation: floatUp linear infinite;
+            z-index: 2;
+            bottom: -25vh;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s;
+        }
 
-    .fruit {
-        position: absolute;
-        font-size: 180px; 
-        opacity: 0.5;
-        animation: floatUp linear infinite;
-        z-index: 2;
-        bottom: -25vh;
-        cursor: pointer;
-        user-select: none;
-        transition: transform 0.1s;
-    }
+        .fruit.popped {
+            animation: pop 0.4s forwards !important;
+            pointer-events: none;
+        }
 
-    .fruit.popped {
-        animation: pop 0.4s forwards !important;
-        pointer-events: none;
-    }
+        @keyframes pop {
+            0% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(2); opacity: 0.8; filter: brightness(1.3); }
+            100% { transform: scale(2.8); opacity: 0; }
+        }
 
-    @keyframes pop {
-        0% { transform: scale(1); opacity: 0.5; }
-        50% { transform: scale(2); opacity: 0.8; filter: brightness(1.3); }
-        100% { transform: scale(2.8); opacity: 0; }
-    }
+        @keyframes floatUp {
+            from { transform: translateY(0) rotate(0deg); }
+            to { transform: translateY(-140vh) rotate(360deg); }
+        }
 
-    @keyframes floatUp {
-        from { transform: translateY(0) rotate(0deg); }
-        to { transform: translateY(-140vh) rotate(360deg); }
-    }
+        .f1 { left: 5%;  animation-duration: 8s; }
+        .f2 { left: 15%; animation-duration: 10s; animation-delay: 1s; }
+        .f3 { left: 25%; animation-duration: 7s;  animation-delay: 0.5s; }
+        .f4 { left: 35%; animation-duration: 11s; animation-delay: 2s; }
+        .f5 { left: 45%; animation-duration: 9s; }
+        .f6 { left: 55%; animation-duration: 12s; animation-delay: 1.5s; }
+        .f7 { left: 65%; animation-duration: 8s;  animation-delay: 0.3s; }
+        .f8 { left: 75%; animation-duration: 10s; animation-delay: 2.5s; }
+        .f9 { left: 85%; animation-duration: 7s; }
+        .f10 { left: 92%; animation-duration: 11s; animation-delay: 1s; }
 
-    /* Giữ nguyên các vị trí trái cây của bạn */
-    .f1 { left: 5%;  animation-duration: 8s; }
-    .f2 { left: 15%; animation-duration: 10s; animation-delay: 1s; }
-    .f3 { left: 25%; animation-duration: 7s;  animation-delay: 0.5s; }
-    .f4 { left: 35%; animation-duration: 11s; animation-delay: 2s; }
-    .f5 { left: 45%; animation-duration: 9s; }
-    .f6 { left: 55%; animation-duration: 12s; animation-delay: 1.5s; }
-    .f7 { left: 65%; animation-duration: 8s;  animation-delay: 0.3s; }
-    .f8 { left: 75%; animation-duration: 10s; animation-delay: 2.5s; }
-    .f9 { left: 85%; animation-duration: 7s; }
-    .f10 { left: 92%; animation-duration: 11s; animation-delay: 1s; }
+        /* LOGIN CARD */
+        .login-card {
+            position: relative;
+            width: 90%;
+            max-width: 380px;
+            padding: 50px 40px;
+            background: rgba(255, 255, 255, 0.7); 
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 40px;
+            border: 2px solid white;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+            z-index: 10;
+        }
 
-    /* ================= LOGIN CARD ================= */
-    .login-card {
-        position: relative;
-        width: 100%;
-        max-width: 380px;
-        padding: 50px 40px;
-        background: rgba(255, 255, 255, 0.7); 
-        backdrop-filter: blur(20px);
-        -webkit-backdrop-filter: blur(20px);
-        border-radius: 40px;
-        border: 2px solid transparent;
-        background-clip: padding-box, border-box;
-        background-image: linear-gradient(to bottom right, rgba(255,255,255,0.8), rgba(255,255,255,0.2)), 
-                          linear-gradient(135deg, #52b788, #b7e4c7, #74c69d);
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
-        z-index: 10;
-        transition: transform 0.3s ease;
-        overflow: hidden;
-    }
+        .login-title {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 30px;
+            color: #1b4332;
+            text-align: center;
+        }
 
-    .login-title {
-        font-size: 24px;
-        font-weight: 800;
-        margin-bottom: 30px;
-        color: #1b4332;
-        text-align: center;
-    }
+        .form-control {
+            width: 100%;
+            padding: 14px 18px;
+            border-radius: 16px;
+            border: 2px solid #d8f3dc;
+            margin-bottom: 20px;
+            font-size: 15px;
+            background: #ffffff;
+            transition: 0.3s;
+            box-sizing: border-box;
+        }
 
-    .form-control {
-        width: 100%;
-        padding: 14px 18px;
-        border-radius: 16px;
-        border: 2px solid #d8f3dc;
-        margin-bottom: 20px;
-        font-size: 15px;
-        font-family: inherit;
-        background: #ffffff;
-        transition: 0.3s;
-        box-sizing: border-box;
-    }
+        .form-control:focus {
+            outline: none;
+            border-color: #52b788;
+            box-shadow: 0 0 0 4px rgba(82, 183, 136, 0.15);
+        }
 
-    .form-control:focus {
-        outline: none;
-        border-color: #52b788;
-        box-shadow: 0 0 0 4px rgba(82, 183, 136, 0.15);
-    }
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            border-radius: 16px;
+            border: none;
+            background: #52b788;
+            color: white;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
 
-    .btn-login {
-        width: 100%;
-        padding: 15px;
-        border-radius: 16px;
-        border: none;
-        background: #5ac785;
-        color: white;
-        font-weight: 700;
-        font-size: 16px;
-        cursor: pointer;
-        transition: 0.2s;
-    }
+        .btn-login:hover { background: #2d6a4f; transform: scale(1.02); }
 
-    .btn-login:hover { background: #2d6a4f; transform: scale(1.02); }
-</style>
-{% endblock %}
+        .footer-text {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #40916c;
+        }
+        
+        .footer-text a {
+            color: #1b4332;
+            text-decoration: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
 
-{% block body %}
+    <div class="bg-animation"></div>
 
-<div class="bg-animation"></div>
+    <div class="fruit f1" onclick="popFruit(this)">🍎</div>
+    <div class="fruit f2" onclick="popFruit(this)">🍊</div>
+    <div class="fruit f3" onclick="popFruit(this)">🍍</div>
+    <div class="fruit f4" onclick="popFruit(this)">🍓</div>
+    <div class="fruit f5" onclick="popFruit(this)">🥝</div>
+    <div class="fruit f6" onclick="popFruit(this)">🍇</div>
+    <div class="fruit f7" onclick="popFruit(this)">🍒</div>
+    <div class="fruit f8" onclick="popFruit(this)">🥭</div>
+    <div class="fruit f9" onclick="popFruit(this)">🍑</div>
+    <div class="fruit f10" onclick="popFruit(this)">🍋</div>
 
-<div class="leaf" style="left:10%; animation-duration:15s;"></div>
-<div class="leaf" style="left:50%; animation-duration:18s; animation-delay:2s;"></div>
-<div class="leaf" style="left:80%; animation-duration:12s; animation-delay:5s;"></div>
+    <div class="login-card">
+        <div class="login-title">🥑 FreshFood Shop</div>
 
-<div class="fruit f1" onclick="popFruit(this)">🍎</div>
-<div class="fruit f2" onclick="popFruit(this)">🍊</div>
-<div class="fruit f3" onclick="popFruit(this)">🍍</div>
-<div class="fruit f4" onclick="popFruit(this)">🍓</div>
-<div class="fruit f5" onclick="popFruit(this)">🥝</div>
-<div class="fruit f6" onclick="popFruit(this)">🍇</div>
-<div class="fruit f7" onclick="popFruit(this)">🍒</div>
-<div class="fruit f8" onclick="popFruit(this)">🥭</div>
-<div class="fruit f9" onclick="popFruit(this)">🍑</div>
-<div class="fruit f10" onclick="popFruit(this)">🍋</div>
+        {% if error %}
+            <div style="background:#ffe5e5; color:#c0392b; padding:12px; border-radius:12px; margin-bottom:20px; font-size:13px; text-align:center; border: 1px solid #fab1a0;">
+                {{ error.messageKey|trans(error.messageData, 'security') }}
+            </div>
+        {% endif %}
 
-<div class="login-card">
-    <div class="login-title"> FreshFood Shop </div>
+        <form method="post">
+            <input type="text" name="_username" value="{{ last_username }}" placeholder="Email / Username" required class="form-control" autofocus>
+            <input type="password" name="_password" placeholder="Mật khẩu" required class="form-control">
+            
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
-    {% if error %}
-        <div style="background:#ffe5e5; color:#c0392b; padding:10px; border-radius:12px; margin-bottom:20px; font-size:13px; text-align:center;">
-            {{ error.messageKey|trans(error.messageData, 'security') }}
-        </div>
-    {% endif %}
+            <button type="submit" class="btn-login">ĐĂNG NHẬP</button>
+            
+            <div class="footer-text">
+                Chưa có tài khoản? <a href="{{ path('app_register') }}">Tạo ngay</a>
+                <br><br>
+                <a href="/" style="font-size: 12px; opacity: 0.7;">← Quay lại trang chủ</a>
+            </div>
+        </form>
+    </div>
 
-    <form method="post">
-        <input type="text" name="_username" value="{{ last_username }}" placeholder="Email / Username" required class="form-control">
-        <input type="password" name="_password" placeholder="Mật khẩu" required class="form-control">
-        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-
-        <button type="submit" class="btn-login">ĐĂNG NHẬP</button>
-        <div style="text-align:center; margin-top:15px;">
-            <a href="{{ path('app_register') }}" style="color:#40916c; font-weight:600; text-decoration:none;">
-                Chưa có tài khoản? Tạo ngay
-            </a>
-        </div>
-    </form>
-</div>
-
-<script>
-    function popFruit(element) {
-        element.classList.add('popped');
-        setTimeout(() => {
-            element.style.visibility = 'hidden';
-            element.classList.remove('popped');
+    <script>
+        function popFruit(element) {
+            element.classList.add('popped');
             setTimeout(() => {
-                element.style.visibility = 'visible';
-            }, 1000);
-        }, 400);
-    }
-</script>
-
-{% endblock %}
+                element.style.visibility = 'hidden';
+                element.classList.remove('popped');
+                setTimeout(() => {
+                    element.style.visibility = 'visible';
+                }, 2000);
+            }, 400);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+{% extends 'base.html.twig' %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        :root { --fshop-green: #52b788; --fshop-dark: #1b4332; }
+        body { background: #f9fffb; }
+
+        /* Navbar Glassmorphism */
+        .navbar-client {
+            position: sticky; top: 0; z-index: 1000;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(82, 183, 136, 0.1);
+        }
+        .nav-link { font-weight: 600; color: var(--fshop-dark) !important; margin: 0 15px; }
+        .nav-link:hover { color: var(--fshop-green) !important; }
+        
+        .cart-icon-wrapper { position: relative; color: var(--fshop-dark); }
+        .cart-badge {
+            position: absolute; top: -5px; right: -8px;
+            background: #ff4d4d; color: white; border-radius: 50%;
+            padding: 2px 6px; font-size: 10px; font-weight: bold;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <nav class="navbar navbar-expand-lg navbar-client py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bolder text-success fs-3" href="{{ path('app_home') }}">🌿 FSHOP</a>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mx-auto">
+                    <li class="nav-item"><a class="nav-link" href="/">Trang chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Sản phẩm</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Khuyến mãi</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#">Liên hệ</a></li>
+                </ul>
+                
+                <div class="d-flex align-items-center">
+                    <a href="#" class="cart-icon-wrapper me-4">
+                        <i class="bi bi-bag-heart-fill fs-4"></i>
+                        <span class="cart-badge">0</span>
+                    </a>
+                    {% if app.user %}
+                         <a href="#" class="text-success fw-bold text-decoration-none"><i class="bi bi-person-circle"></i> {{ app.user.username }}</a>
+                    {% else %}
+                        <a href="{{ path('app_login') }}" class="btn btn-success rounded-pill px-4 shadow-sm">Đăng nhập</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    {% block client_content %}{% endblock %}
+
+    <footer class="py-5 mt-5 bg-white border-top">
+        <div class="container text-center text-muted">
+            <p>© 2024 FreshFood Shop. Tất cả trái cây đều đạt chuẩn VietGAP.</p>
+        </div>
+    </footer>
+{% endblock %}

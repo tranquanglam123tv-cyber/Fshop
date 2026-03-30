@@ -1,11 +1,42 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin/admin_base.html.twig' %}
 
-{% block title %}New MaGiamGia{% endblock %}
+{% block title %}Thêm mã giảm giá mới{% endblock %}
 
 {% block body %}
-    <h1>Create new MaGiamGia</h1>
+<style>
+    :root { --soft-green: #2f8437; --earth: #3a4f3c; }
+    .page-wrapper { background: #d5f9d8; padding: 40px; border-radius: 18px; min-height: 100vh; }
+    .form-container { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+    .title { color: #4f6f52; font-weight: 800; font-size: 1.8rem; }
+    .btn-back { 
+        background: #ffffff; 
+        color: #4f6f52 !important; 
+        padding: 8px 18px; 
+        border-radius: 10px; 
+        text-decoration: none; 
+        display: inline-flex; 
+        align-items: center; 
+        gap: 8px;
+        transition: 0.3s;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .btn-back:hover { background: #f0f0f0; transform: translateX(-5px); }
+</small>
+</style>
 
-    {{ include('ma_giam_gia/_form.html.twig') }}
+<div class="page-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="title">🎟️ Tạo mã giảm giá mới</h2>
+            <p class="text-muted mb-0">Hệ thống tự động kiểm tra tính hợp lệ của mã khi lưu</p>
+        </div>
+        <a href="{{ path('app_admin_ma_giam_gia_index') }}" class="btn-back">
+            <i class="bi bi-arrow-left"></i> Quay lại danh sách
+        </a>
+    </div>
 
-    <a href="{{ path('app_ma_giam_gia_index') }}">back to list</a>
+    <div class="form-container">
+        {{ include('admin/ma_giam_gia/_form.html.twig') }}
+    </div>
+</div>
 {% endblock %}

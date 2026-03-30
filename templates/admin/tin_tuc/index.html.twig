@@ -1,41 +1,116 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin/admin_base.html.twig' %}
 
-{% block title %}TinTuc index{% endblock %}
+{% block title %}Quản lý tin tức{% endblock %}
 
 {% block body %}
-    <h1>TinTuc index</h1>
+<style>
+    :root {
+        --primary-green: #4f6f52;
+        --soft-green: #2f8437;
+        --earth: #3a4f3c;
+    }
 
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>TieuDe</th>
-                <th>NgayDang</th>
-                <th>HinhAnh</th>
-                <th>NoiDung</th>
-                <th>actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for tin_tuc in tin_tucs %}
-            <tr>
-                <td>{{ tin_tuc.id }}</td>
-                <td>{{ tin_tuc.tieuDe }}</td>
-                <td>{{ tin_tuc.ngayDang ? tin_tuc.ngayDang|date('Y-m-d H:i:s') : '' }}</td>
-                <td>{{ tin_tuc.hinhAnh }}</td>
-                <td>{{ tin_tuc.noiDung }}</td>
-                <td>
-                    <a href="{{ path('app_tin_tuc_show', {'id': tin_tuc.id}) }}">show</a>
-                    <a href="{{ path('app_tin_tuc_edit', {'id': tin_tuc.id}) }}">edit</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="6">no records found</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    .page-wrapper {
+        background: #d5f9d8;
+        padding: 40px;
+        border-radius: 18px;
+        min-height: 100vh;
+    }
 
-    <a href="{{ path('app_tin_tuc_new') }}">Create new</a>
+    .title { color: var(--primary-green); font-weight: 700; }
+
+    .btn-green {
+        background: var(--soft-green);
+        color: white !important;
+        border-radius: 12px;
+        padding: 10px 24px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .table-wrapper {
+        background: white;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+        margin-top: 25px;
+    }
+
+    .table thead { background: #2f8437; color: white; }
+    .table thead th { border: none; padding: 15px; }
+
+    .news-img {
+        width: 80px; height: 50px;
+        object-fit: cover;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .action-icon {
+        width: 35px; height: 35px;
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 10px; margin-left: 5px; transition: 0.2s;
+        text-decoration: none;
+    }
+    .action-icon.view { background: #e8f5e9; color: #2e7d32; }
+    .action-icon.edit { background: #fff8e1; color: #f9a825; }
+</style>
+
+<div class="page-wrapper">
+    <div class="page-header d-flex justify-content-between align-items-center">
+        <div>
+            <h2 class="title">🌿 Quản lý tin tức</h2>
+            <small class="text-muted">Danh sách các bài viết về nông sản sạch</small>
+        </div>
+        <a href="{{ path('app_admin_tin_tuc_app_admin_tin_tuc_new') }}" class="btn-green">
+            + Viết tin mới
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th style="width: 80px;">ID</th>
+                    <th style="width: 120px;">Hình ảnh</th>
+                    <th>Tiêu đề bài viết</th>
+                    <th>Ngày đăng</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for tin_tuc in tin_tucs %}
+                <tr>
+                    <td class="text-muted fw-bold">#{{ tin_tuc.id }}</td>
+                    <td>
+                        <img src="{{ tin_tuc.hinhAnh ? asset('uploads/' ~ tin_tuc.hinhAnh) : 'https://via.placeholder.com/80x50' }}" class="news-img">
+                    </td>
+                    <td>
+                        <div class="fw-bold" style="color: var(--earth);">{{ tin_tuc.tieuDe }}</div>
+                    </td>
+                    <td>
+                        <span class="text-muted small">
+                            <i class="bi bi-calendar3"></i> {{ tin_tuc.ngayDang ? tin_tuc.ngayDang|date('d/m/Y H:i') : 'Chưa rõ' }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ path('app_admin_tin_tuc_app_tin_tuc_show', {'id': tin_tuc.id}) }}" class="action-icon view" title="Xem"><i class="bi bi-eye"></i></a>
+                        <a href="{{ path('app_admin_tin_tuc_app_tin_tuc_edit', {'id': tin_tuc.id}) }}" class="action-icon edit" title="Sửa"><i class="bi bi-pencil"></i></a>
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        <div style="font-size: 40px;">📰</div>
+                        Chưa có bài viết nào được đăng.
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
 {% endblock %}

@@ -1,13 +1,25 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin/admin_base.html.twig' %}
 
-{% block title %}Edit TinTuc{% endblock %}
+{% block title %}Sửa tin tức{% endblock %}
 
 {% block body %}
-    <h1>Edit TinTuc</h1>
+<style>
+    .page-wrapper { background: #d5f9d8; padding: 40px; border-radius: 18px; min-height: 100vh; }
+    .form-container { background: white; padding: 35px; border-radius: 18px; box-shadow: 0 8px 25px rgba(0,0,0,0.05); }
+    .btn-back { color: #4f6f52; text-decoration: none; font-weight: 500; }
+</style>
 
-    {{ include('tin_tuc/_form.html.twig', {'button_label': 'Update'}) }}
-
-    <a href="{{ path('app_tin_tuc_index') }}">back to list</a>
-
-    {{ include('tin_tuc/_delete_form.html.twig') }}
+<div class="page-wrapper">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{{ path('app_admin_tin_tuc_app_admin_tin_tuc_index') }}" class="btn-back">
+            <i class="bi bi-arrow-left"></i> Danh sách tin tức
+        </a>
+        {{ include('admin/tin_tuc/_delete_form.html.twig') }}
+    </div>
+    
+    <div class="form-container">
+        <h2 class="fw-bold mb-4" style="color: #4f6f52;">📝 Chỉnh sửa bài viết</h2>
+        {{ include('admin/tin_tuc/_form.html.twig', {'button_label': 'Cập nhật thay đổi'}) }}
+    </div>
+</div>
 {% endblock %}

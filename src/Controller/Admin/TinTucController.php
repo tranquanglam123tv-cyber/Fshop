@@ -33,7 +33,7 @@ final class TinTucController extends AbstractController
             $entityManager->persist($tinTuc);
             $entityManager->flush();
 
-            return $this->redirectToRoute('app_tin_tuc_index', [], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('app_admin_tin_tuc_app_admin_tin_tuc_index', [], Response::HTTP_SEE_OTHER);
         }
 
         return $this->render('/admin/tin_tuc/new.html.twig', [
