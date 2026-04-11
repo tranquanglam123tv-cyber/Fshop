@@ -24,9 +24,9 @@ private ?MaGiamGia $maGiamGia = null;
     #[ORM\Column]
     private ?\DateTimeImmutable $ngayCapNhat = null;
 
-    #[ORM\ManyToOne(inversedBy: 'gioHangs')]
-    #[ORM\JoinColumn(nullable: false)]
-    private ?NguoiDung $nguoiDung = null;
+#[ORM\OneToOne(inversedBy: 'gioHang', targetEntity: NguoiDung::class)]
+#[ORM\JoinColumn(name: "nguoi_dung_id", referencedColumnName: "id", nullable: false)]
+private ?NguoiDung $nguoiDung = null;
 
     /**
      * @var Collection<int, ChiTietGioHang>

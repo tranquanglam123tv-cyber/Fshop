@@ -3,61 +3,97 @@
 {% block stylesheets %}
     {{ parent() }}
     <style>
-        :root { --fshop-green: #52b788; --fshop-dark: #1b4332; }
+        /* ĐỒNG BỘ MÃ MÀU MỚI */
+        :root { 
+            --fshop-green: #4bad84; 
+            --fshop-dark: #2e7457;
+        }
         body { background: #f9fffb; }
 
         /* Navbar Glassmorphism */
         .navbar-client {
             position: sticky; top: 0; z-index: 1000;
-            background: rgba(255, 255, 255, 0.75);
+            background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(15px);
-            border-bottom: 1px solid rgba(82, 183, 136, 0.1);
+            border-bottom: 2px solid var(--fshop-green);
+            padding: 15px 0;
         }
-        .nav-link { font-weight: 600; color: var(--fshop-dark) !important; margin: 0 15px; }
-        .nav-link:hover { color: var(--fshop-green) !important; }
+
+        /* FIX CHỮ ĐEN Ở ĐÂY */
+        .navbar-client .nav-link { 
+            font-weight: 600; 
+            color: var(--fshop-green) !important; /* Ép chữ sang màu xanh */
+            margin: 0 15px; 
+            transition: 0.3s;
+        }
         
-        .cart-icon-wrapper { position: relative; color: var(--fshop-dark); }
-        .cart-badge {
-            position: absolute; top: -5px; right: -8px;
-            background: #ff4d4d; color: white; border-radius: 50%;
-            padding: 2px 6px; font-size: 10px; font-weight: bold;
+        .navbar-client .nav-link:hover { 
+            color: #1b4332 !important; /* Khi hover thì đậm xuống một chút */
+            transform: translateY(-2px);
+        }
+        
+        .cart-icon-wrapper { 
+            color: var(--fshop-green) !important; /* Ép icon giỏ hàng sang màu xanh */
+        }
+
+        .navbar-brand {
+            background: linear-gradient(45deg, #216046, var(--fshop-green));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent !important;
+            font-weight: 900;
         }
     </style>
 {% endblock %}
 
 {% block body %}
-    <nav class="navbar navbar-expand-lg navbar-client py-3">
+    <nav class="navbar navbar-expand-lg navbar-client">
         <div class="container">
-            <a class="navbar-brand fw-bolder text-success fs-3" href="{{ path('app_home') }}">🌿 FSHOP</a>
+            <a class="navbar-brand fs-3" href="{{ path('app_home') }}">
+                <span style="color: initial !important;">🌿</span> FSHOP
+            </a>
             
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav mx-auto">
-                    <li class="nav-item"><a class="nav-link" href="/">Trang chủ</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">Sản phẩm</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">Khuyến mãi</a></li>
-                    <li class="nav-item"><a class="nav-link" href="#">Liên hệ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house-door me-1"></i> Trang chủ</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-box-seam me-1"></i> Sản phẩm</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_khach_hang_tin_tuc') }}"><i class="bi bi-newspaper me-1"></i> Tin tức</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ path('app_khachhang_sanpham_index') }}">Sản phẩm</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#"><i class="bi bi-telephone me-1"></i> Liên hệ</a></li>
                 </ul>
                 
                 <div class="d-flex align-items-center">
-                    <a href="#" class="cart-icon-wrapper me-4">
+                    <a href="#" class="cart-icon-wrapper me-4 position-relative">
                         <i class="bi bi-bag-heart-fill fs-4"></i>
-                        <span class="cart-badge">0</span>
+                        <span class="badge rounded-pill bg-danger position-absolute top-0 start-100 translate-middle" style="font-size: 0.6rem;">0</span>
                     </a>
+
                     {% if app.user %}
-                         <a href="#" class="text-success fw-bold text-decoration-none"><i class="bi bi-person-circle"></i> {{ app.user.username }}</a>
+                         <a href="#" class="fw-bold text-decoration-none" style="color: var(--fshop-green) !important;">
+                            <i class="bi bi-person-circle"></i> {{ app.user.userIdentifier }}
+                         </a>
                     {% else %}
-                        <a href="{{ path('app_login') }}" class="btn btn-success rounded-pill px-4 shadow-sm">Đăng nhập</a>
+                        <a href="{{ path('app_login') }}" class="btn btn-success rounded-pill px-4 shadow-sm border-0" style="background-color: var(--fshop-green) !important;">
+                            <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+                        </a>
                     {% endif %}
                 </div>
             </div>
         </div>
     </nav>
 
-    {% block client_content %}{% endblock %}
+    <main>
+        {% block client_content %}{% endblock %}
+    </main>
 
     <footer class="py-5 mt-5 bg-white border-top">
-        <div class="container text-center text-muted">
-            <p>© 2024 FreshFood Shop. Tất cả trái cây đều đạt chuẩn VietGAP.</p>
+        <div class="container text-center">
+            <p class="mb-1 fw-bold" style="color: var(--fshop-green);">🌿 FreshFood Shop</p>
+            <p class="text-muted small">© 2026 Hệ thống trái cây sạch chuẩn VietGAP.</p>
         </div>
     </footer>
 {% endblock %}

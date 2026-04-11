@@ -1,8 +1,79 @@
-{{ form_start(form) }}
-    {{ form_widget(form) }}
-    <div class="mt-3">
-        <button class="btn btn-primary shadow-sm">
-            <i class="fas fa-save"></i> {{ button_label|default('Lưu') }}
+{{ form_start(form, {'attr': {'class': 'compact-form'}}) }}
+    {# Section 1: Thông tin định danh - Dàn ngang #}
+    <div class="row g-2 mb-3">
+        <div class="col-md-5">
+            <label class="small fw-bold mb-1 text-muted">TÊN SẢN PHẨM</label>
+            {{ form_widget(form.tenSP, {'attr': {'class': 'form-control form-control-sm'}}) }}
+        </div>
+        <div class="col-md-3">
+            <label class="small fw-bold mb-1 text-muted">MÃ SP</label>
+            {{ form_widget(form.maSP, {'attr': {'class': 'form-control form-control-sm text-uppercase'}}) }}
+        </div>
+        <div class="col-md-4">
+            <label class="small fw-bold mb-1 text-muted">DANH MỤC</label>
+            {{ form_widget(form.danhMuc, {'attr': {'class': 'form-select form-select-sm'}}) }}
+        </div>
+    </div>
+
+    {# Section 2: Thông số kỹ thuật - 4 cột 1 hàng #}
+    <div class="row g-2 mb-3">
+        <div class="col-md-3">
+            <label class="small fw-bold mb-1 text-muted">GIÁ BÁN</label>
+            <div class="input-group input-group-sm">
+                {{ form_widget(form.giaSP, {'attr': {'class': 'form-control text-end'}}) }}
+                <span class="input-group-text bg-light">đ</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <label class="small fw-bold mb-1 text-muted">TỒN KHO</label>
+            {{ form_widget(form.soLuong, {'attr': {'class': 'form-control form-control-sm text-center'}}) }}
+        </div>
+        <div class="col-md-3">
+            <label class="small fw-bold mb-1 text-muted">ĐƠN VỊ</label>
+            {{ form_widget(form.donViTinh, {'attr': {'class': 'form-control form-control-sm'}}) }}
+        </div>
+        <div class="col-md-3">
+            <label class="small fw-bold mb-1 text-muted">TRỌNG LƯỢNG</label>
+            {{ form_widget(form.khoiLuong, {'attr': {'class': 'form-control form-control-sm'}}) }}
+        </div>
+    </div>
+
+    {# Section 3: Chi tiết bổ sung #}
+    <div class="row g-2 mb-3">
+        <div class="col-md-3">
+            <label class="small fw-bold mb-1 text-muted">XUẤT XỨ</label>
+            {{ form_widget(form.xuatXu, {'attr': {'class': 'form-control form-control-sm'}}) }}
+        </div>
+        <div class="col-md-3">
+            <label class="small fw-bold mb-1 text-muted">GIỐNG LOÀI</label>
+            {{ form_widget(form.giongLoai, {'attr': {'class': 'form-control form-control-sm'}}) }}
+        </div>
+        <div class="col-md-3">
+            <label class="small fw-bold mb-1 text-muted">HẠN SỬ DỤNG</label>
+            {{ form_widget(form.hanSuDung, {'attr': {'class': 'form-control form-control-sm'}}) }}
+        </div>
+        <div class="col-md-3">
+            <label class="small fw-bold mb-1 text-muted">BẢO QUẢN</label>
+            {{ form_widget(form.baoQuan, {'attr': {'class': 'form-control form-control-sm'}}) }}
+        </div>
+    </div>
+
+    <div class="row g-2 mb-4">
+        <div class="col-md-6">
+            <label class="small fw-bold mb-1 text-muted">HÌNH ẢNH MỚI</label>
+            {{ form_widget(form.hinhAnh, {'attr': {'class': 'form-control form-control-sm'}}) }}
+        </div>
+        <div class="col-md-6">
+            <label class="small fw-bold mb-1 text-muted">MÔ TẢ NGẮN</label>
+            {{ form_widget(form.moTa, {'attr': {'class': 'form-control form-control-sm', 'rows': '1'}}) }}
+        </div>
+    </div>
+
+    <div class="border-top pt-3 text-end">
+        <button class="btn btn-success btn-sm px-4 fw-bold rounded-pill shadow-sm">
+            <i class="bi bi-save2 me-1"></i> {{ button_label|default('LƯU HỆ THỐNG') }}
         </button>
     </div>
+
+    <div class="d-none">{{ form_rest(form) }}</div>
 {{ form_end(form) }}

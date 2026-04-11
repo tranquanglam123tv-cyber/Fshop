@@ -1,0 +1,168 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Liên hệ - Fshop Fresh Fruit{% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --fshop-green: #52b788;
+        --fshop-dark: #23533f;
+        --fshop-light: #f0fff4;
+        --fshop-border: #a8e6cf;
+    }
+
+    .contact-page {
+        background: linear-gradient(180deg, var(--fshop-light) 0%, #ffffff 100%);
+        padding: 60px 0 70px;
+        font-family: 'Lexend', sans-serif;
+    }
+
+    /* Link Wrapper */
+    .info-card-link {
+        text-decoration: none !important;
+        display: block;
+        height: 100%;
+    }
+
+    /* Thẻ Card Thông Tin */
+    .info-card {
+        background: #ffffff;
+        border-radius: 22px;
+        padding: 30px;
+        text-align: center;
+        border: 1.5px solid var(--fshop-border);
+        box-shadow: 0 10px 25px rgba(82, 183, 136, 0.1);
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .info-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(82, 183, 136, 0.2);
+        border-color: var(--fshop-green);
+    }
+
+    .info-card .icon { font-size: 2.8rem; margin-bottom: 12px; }
+    .info-card h5 { font-weight: 700; color: var(--fshop-dark); margin-bottom: 10px; }
+    .info-card p { font-weight: 600; color: #333; margin-bottom: 5px; word-break: break-word; }
+    .info-card small { color: #666; }
+
+    /* Màu sắc đặc trưng */
+    .text-zalo { color: #0068ff; }
+    .text-fb { color: #1877f2; }
+    .text-tiktok { color: #000000; }
+
+    /* Bản đồ */
+    .map-container { 
+        border-radius: 28px; 
+        overflow: hidden; 
+        border: 5px solid #ffffff; 
+        box-shadow: 0 15px 45px rgba(0,0,0,0.1);
+    }
+    .map-container iframe { width: 100%; height: 450px; border: 0; }
+
+    /* Hiệu ứng Fade Up */
+    .fade-up {
+        opacity: 0;
+        transform: translateY(30px);
+        animation: fadeUp 0.8s ease-out forwards;
+    }
+
+    @keyframes fadeUp { 
+        to { opacity: 1; transform: translateY(0); } 
+    }
+
+    @media (max-width: 768px) {
+        .contact-page { padding: 40px 0; }
+        .info-card { padding: 20px; }
+    }
+</style>
+
+<div class="contact-page">
+    <div class="content">
+        {# 1. TIÊU ĐỀ #}
+        <div class="container text-center mb-5">
+            <h1 class="display-4 fw-bold fade-up">📍 Kết nối với Fshop</h1>
+            <p class="lead fade-up mt-3 mx-auto" style="max-width:750px;">
+                Thông tin được cập nhật chính xác từ hệ thống quản lý. Nhấn vào thẻ để kết nối với chúng tôi.
+            </p>
+        </div>
+
+        {# 2. GRID THÔNG TIN (Dữ liệu từ SQL qua biến config) #}
+        <div class="container mb-5">
+            <div class="row g-4">
+                {# Địa chỉ #}
+                <div class="col-md-4 fade-up">
+                    <div class="info-card">
+                        <div class="icon">🏪</div>
+                        <h5>Cửa hàng chính</h5>
+                        <p>{{ config.address|default('Đang cập nhật địa chỉ...') }}</p>
+                        <small>⏰ 7:00 – 21:00 (T2 – CN)</small>
+                    </div>
+                </div>
+
+                {# Email #}
+                <div class="col-md-4 fade-up" style="animation-delay: 0.1s;">
+                    <a href="mailto:{{ config.email }}" class="info-card-link">
+                        <div class="info-card">
+                            <div class="icon">📧</div>
+                            <h5>Email hỗ trợ</h5>
+                            <p>{{ config.email|default('support@fshop.vn') }}</p>
+                            <small>Phản hồi nhanh trong 24h</small>
+                        </div>
+                    </a>
+                </div>
+
+                {# Hotline #}
+                <div class="col-md-4 fade-up" style="animation-delay: 0.2s;">
+                    <a href="tel:{{ config.hotline }}" class="info-card-link">
+                        <div class="info-card">
+                            <div class="icon">📞</div>
+                            <h5>Hotline đặt hàng</h5>
+                            <p>{{ config.hotline|default('Chưa có hotline') }}</p>
+                            <small>Hỗ trợ tư vấn 7 ngày/tuần</small>
+                        </div>
+                    </a>
+                </div>
+
+                {# Zalo #}
+                <div class="col-md-4 fade-up" style="animation-delay: 0.3s;">
+                    <a href="https://zalo.me/{{ config.zalo }}" target="_blank" class="info-card-link">
+                        <div class="info-card">
+                            <div class="icon text-zalo">💬</div>
+                            <h5>Zalo hỗ trợ</h5>
+                            <p>ID: {{ config.zalo|default('Chưa có Zalo') }}</p>
+                            <small>Chat trực tiếp ngay lập tức</small>
+                        </div>
+                    </a>
+                </div>
+
+                {# Facebook #}
+                <div class="col-md-4 fade-up" style="animation-delay: 0.4s;">
+                    <a href="{{ config.facebook }}" target="_blank" class="info-card-link">
+                        <div class="info-card">
+                            <div class="icon text-fb">📘</div>
+                            <h5>Facebook</h5>
+                            <p>Fshop - Trái Cây Sạch</p>
+                            <small>Cập nhật ưu đãi mỗi ngày</small>
+                        </div>
+                    </a>
+                </div>
+
+                {# TikTok #}
+                <div class="col-md-4 fade-up" style="animation-delay: 0.5s;">
+                    <a href="{{ config.tiktok }}" target="_blank" class="info-card-link">
+                        <div class="info-card">
+                            <div class="icon text-tiktok">🎵</div>
+                            <h5>TikTok Shop</h5>
+                            <p>Video review thực tế</p>
+                            <small>Khám phá nông sản tươi sạch</small>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

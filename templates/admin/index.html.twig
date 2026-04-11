@@ -102,7 +102,6 @@
         position: relative;
     }
 
-    /* Tạo viền giả cho hàng để bo góc mượt hơn */
     .custom-table tbody tr td {
         border-top: 1px solid #f8f9f8;
         border-bottom: 1px solid #f8f9f8;
@@ -142,6 +141,13 @@
         justify-content: center;
         font-size: 1.4rem;
         transition: 0.3s;
+        overflow: hidden;
+    }
+
+    .product-img-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
     }
 
     tr:hover .product-img-box {
@@ -178,6 +184,7 @@
         background: #f8faf9;
         color: #777;
         border: 1px solid transparent;
+        padding: 0;
     }
 
     .btn-action:hover {
@@ -241,8 +248,12 @@
                         <td>
                             <div class="d-flex align-items-center">
                                 <div class="product-img-box">
-                                    {% set icons = ['🍎', '🍏', '🍊', '🍋', '🍇', '🍓', '🥑'] %}
-                                    {{ icons[loop.index0 % icons|length] }}
+                                    {% if san_pham.hinhAnh %}
+                                        <img src="{{ asset('uploads/' ~ san_pham.hinhAnh) }}" alt="{{ san_pham.tenSP }}">
+                                    {% else %}
+                                        {% set icons = ['🍎', '🍏', '🍊', '🍋', '🍇', '🍓', '🥑'] %}
+                                        {{ icons[loop.index0 % icons|length] }}
+                                    {% endif %}
                                 </div>
                                 <div>
                                     <div style="font-weight: 800; color: var(--text-main); font-size: 1rem;">{{ san_pham.tenSP }}</div>
@@ -263,9 +274,14 @@
                                 <a href="{{ path('app_admin_san_pham_edit', {'id': san_pham.id}) }}" class="btn-action" title="Sửa">
                                     ✏️
                                 </a>
-                                <a href="#" class="btn-action btn-delete" title="Xóa" onclick="return confirm('Xóa sản phẩm này?')">
-                                    🗑️
-                                </a>
+                                
+                                {# SỬA LẠI NÚT XÓA: Dùng form POST để đúng chuẩn Symfony và tránh lỗi bảo mật/link #}
+                                <form method="post" action="{{ path('app_admin_san_pham_delete', {'id': san_pham.id}) }}" onsubmit="return confirm('Bạn thực sự muốn xóa sản phẩm này?');" style="margin:0">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ san_pham.id) }}">
+                                    <button class="btn-action btn-delete" style="border:none; cursor:pointer;">
+                                        🗑️
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>

@@ -60,13 +60,19 @@ class SanPhamRepository extends ServiceEntityRepository
             }
         }
 
-        // SORT
         if ($sort === 'price_asc') {
             $qb->orderBy('sp.giaSP', 'ASC');
         } elseif ($sort === 'price_desc') {
             $qb->orderBy('sp.giaSP', 'DESC');
+        } elseif ($sort === 'oldest') {
+            // Sắp xếp theo ID tăng dần (hàng nhập trước hiện trước)
+            $qb->orderBy('sp.id', 'ASC'); 
+        } elseif ($sort === 'newest') {
+            // Sắp xếp theo ID giảm dần (hàng mới nhất lên đầu)
+            $qb->orderBy('sp.id', 'DESC');
         } else {
-            $qb->orderBy('sp.ngayTao', 'DESC');
+            // Mặc định nếu không chọn gì thì vẫn ưu tiên hàng mới nhất
+            $qb->orderBy('sp.id', 'DESC');
         }
 
         return $qb->getQuery()->getResult();

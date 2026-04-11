@@ -109,14 +109,16 @@
                                 <td>
                                     {% set today = date('now midnight') %}
                                     {% set expiry = date(voucher.ngayKetThuc) %}
-                                    {% set diff = expiry.diff(today) %}
                                     
                                     {% if expiry < today %}
                                         <span class="badge bg-secondary">Đã hết hạn</span>
-                                    {% elseif diff.days == 0 %}
-                                        <span class="badge bg-danger">Hết hạn hôm nay!</span>
                                     {% else %}
-                                        <span class="badge bg-warning text-dark">Còn {{ diff.days }} ngày</span>
+                                        {% set diff = expiry.diff(today) %}
+                                        {% if diff.days == 0 %}
+                                            <span class="badge bg-danger">Hết hạn hôm nay!</span>
+                                        {% else %}
+                                            <span class="badge bg-warning text-dark">Còn {{ diff.days }} ngày</span>
+                                        {% endif %}
                                     {% endif %}
                                 </td>
                             </tr>
@@ -172,7 +174,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded",function(){
-    const ctxRevenue = document.getElementById("revenueChart").getContext("2d")
+    // Biểu đồ doanh thu
+    const ctxRevenue = document.getElementById("revenueChart").getContext("2d");
     new Chart(ctxRevenue,{
         type:"line",
         data:{
@@ -192,9 +195,10 @@ document.addEventListener("DOMContentLoaded",function(){
             maintainAspectRatio:false,
             scales:{ y:{ beginAtZero:true, ticks:{ callback:v=>v.toLocaleString("vi-VN")+" đ" } } }
         }
-    })
+    });
 
-    const ctxPie = document.getElementById("pieChart").getContext("2d")
+    // Biểu đồ hình tròn
+    const ctxPie = document.getElementById("pieChart").getContext("2d");
     new Chart(ctxPie,{
         type:"doughnut",
         data:{
@@ -205,18 +209,18 @@ document.addEventListener("DOMContentLoaded",function(){
             }]
         },
         options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{position:"bottom"} } }
-    })
-})
+    });
+});
 
 function exportToExcel(){
-    const labels = {{ chartLabels|raw }}
-    const data = {{ chartData|raw }}
-    let csv = [["Ngày","Doanh thu (VNĐ)"]]
-    labels.forEach((l,i)=>csv.push([l,data[i]]))
-    const ws = XLSX.utils.aoa_to_sheet(csv)
-    const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb,ws,"BaoCao")
-    XLSX.writeFile(wb,"bao-cao-doanh-thu-fshop.xlsx")
+    const labels = {{ chartLabels|raw }};
+    const data = {{ chartData|raw }};
+    let csv = [["Ngày","Doanh thu (VNĐ)"]];
+    labels.forEach((l,i)=>csv.push([l,data[i]]));
+    const ws = XLSX.utils.aoa_to_sheet(csv);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,ws,"BaoCao");
+    XLSX.writeFile(wb,"bao-cao-doanh-thu-fshop.xlsx");
 }
 </script>
 {% endblock %}

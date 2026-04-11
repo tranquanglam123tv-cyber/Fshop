@@ -4,108 +4,73 @@
 
 {% block body %}
 <style>
-    :root { --fshop-green: #52b788; --fshop-dark: #1b4332; }
+    :root { --fshop-green: #52b788; --fshop-dark: #23533f; }
     body { background: #f9fffb; }
-
-    /* HERO SECTION */
     .hero-container {
         position: relative; padding: 60px 0; overflow: hidden;
-        background: linear-gradient(135deg, #f6fff8 0%, #e8f5e9 100%);
-        margin-bottom: 40px;
+        background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1610348725531-843dff563e2c?q=80&w=2000&auto=format&fit=crop'); 
+        background-size: cover; background-position: center; border-radius: 0 0 40px 40px; padding: 80px 0; min-height: 300px; display: flex; align-items: center;
     }
-    .hero-title { font-size: 3.5rem; font-weight: 800; color: var(--fshop-dark); line-height: 1.2; }
+    .hero-title { font-size: 2.5rem; font-weight: 800; color: white; text-shadow: 2px 2px 8px rgba(0,0,0,0.5); }
+    .p-card { background: white; border-radius: 20px; border: 1px solid #eee; transition: all 0.3s ease; position: relative; overflow: hidden; height: 100%; display: flex; flex-direction: column; }
+    .p-card:hover { transform: translateY(-8px); box-shadow: 0 10px 20px rgba(35,83,63,0.1); border-color: var(--fshop-green); }
+    .p-img-wrapper { background: #f8fcf9; border-radius: 15px; margin: 8px; height: 180px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .add-btn { background: var(--fshop-green); color: white; border: none; width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; transition: 0.2s; cursor: pointer; }
+    .add-btn:hover { background: var(--fshop-dark); transform: scale(1.1); color: white; }
+    .filter-wrapper { display: flex; overflow-x: auto; white-space: nowrap; gap: 12px; padding: 10px 5px; scrollbar-width: none; }
+    .filter-item { flex: 0 0 auto; padding: 12px 25px; border-radius: 50px; cursor: pointer; border: 1px solid #eee; background: white; }
+    .filter-item.active { background: var(--fshop-green); color: white; border-color: var(--fshop-green); }
+    .section-title { font-weight: 800; color: var(--fshop-dark); position: relative; padding-bottom: 12px; margin-bottom: 25px; }
+    .section-title::after { content: ''; position: absolute; bottom: 0; left: 0; width: 50px; height: 3px; background: var(--fshop-green); border-radius: 10px; }
     
-    /* PRODUCT CARD - Đã tối ưu */
-    .p-card {
-        background: white; border-radius: 20px; border: 1px solid #eee;
-        transition: all 0.3s ease; position: relative; overflow: hidden;
-        /* Đảm bảo Card luôn full chiều cao cột và dồn nội dung xuống cuối */
-        height: 100%; display: flex; flex-direction: column;
-    }
-    .p-card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 10px 20px rgba(82, 183, 136, 0.1);
-        border-color: var(--fshop-green);
-    }
-    .p-img-wrapper {
-        background: #f8fcf9; border-radius: 15px; margin: 8px;
-        /* Ép chiều cao ảnh cố định để Card không bị bung dài */
-        height: 180px; display: flex; align-items: center; justify-content: center;
-        overflow: hidden;
-    }
-    .p-img-wrapper img { 
-        width: 100%; height: 100%; object-fit: cover; /* Giúp ảnh không bị méo */
-        transition: 0.5s; 
-    }
-    .p-card:hover .p-img-wrapper img { transform: scale(1.08); }
-
-    .add-btn {
-        background: var(--fshop-green); color: white; border: none;
-        width: 36px; height: 36px; border-radius: 10px;
-        display: flex; align-items: center; justify-content: center;
-        transition: 0.2s;
-    }
-    .add-btn:hover { background: var(--fshop-dark); transform: scale(1.1); }
-
-    .section-title { font-weight: 800; position: relative; padding-bottom: 12px; margin-bottom: 25px; }
-    .section-title::after {
-        content: ''; position: absolute; bottom: 0; left: 0;
-        width: 50px; height: 3px; background: var(--fshop-green); border-radius: 10px;
-    }
-    .w-fit { width: fit-content; }
+    /* Blog Style */
+    .blog-card { background: white; border-radius: 20px; border: 1px solid #eee; transition: 0.3s; height: 100%; overflow: hidden; }
+    .blog-card:hover { border-color: var(--fshop-green); }
+    .blog-img { height: 200px; object-fit: cover; width: 100%; }
 </style>
 
-{# 1. HERO SECTION #}
 <section class="hero-container">
     <div class="container">
-        <div class="row align-items-center">
-            <div class="col-lg-6">
-                <span class="badge bg-white text-success rounded-pill px-3 py-2 mb-3 shadow-sm border">🍓 100% Organic & Fresh</span>
-                <h1 class="hero-title mb-4">Ăn Sạch, Sống <span class="text-success">Khỏe</span> Mỗi Ngày.</h1>
-                <p class="text-muted mb-4 fs-5">Cam kết độ tươi ngon từ nông trại sạch VietGAP đến tận bàn ăn của gia đình bạn.</p>
-                <a href="#shop" class="btn btn-success btn-lg rounded-pill px-5 shadow">Mua Ngay</a>
-            </div>
-            <div class="col-lg-6 text-center d-none d-lg-block">
-                <img src="https://cdn-icons-png.flaticon.com/512/3194/3194591.png" class="img-fluid" width="350" style="filter: drop-shadow(0 15px 25px rgba(0,0,0,0.1));">
-            </div>
-        </div>
+        <span class="badge bg-white text-success rounded-pill px-3 py-2 mb-2 shadow-sm border">🍓 100% Organic & Fresh</span>
+        <h1 class="hero-title mb-2">Ăn Sạch, Sống <span style="color: var(--fshop-green);">Khỏe</span> Mỗi Ngày.</h1>
+        <p class="mb-3 text-white">Cam kết độ tươi ngon từ nông trại sạch VietGAP.</p>
+        <a href="#shop" class="btn btn-success rounded-pill px-4 py-2 fw-bold border-0" style="background-color: var(--fshop-green);">Mua Ngay</a>
     </div>
 </section>
 
-{# 2. DANH MỤC #}
-<div class="container mb-5">
-    <div class="row g-3 text-center">
+<div class="container mt-4 mb-5">
+    <div class="filter-wrapper">
+        <div class="filter-item active" onclick="filterCat('all', this)"><h6 class="m-0 fw-bold">Tất cả</h6></div>
         {% for cat in categories %}
-            <div class="col-6 col-md-3">
-                <div class="p-3 bg-white rounded-4 shadow-sm border h-100 d-flex align-items-center justify-content-center">
-                    <h6 class="fw-bold m-0 text-success">{{ cat.tenDanhMuc }}</h6>
-                </div>
-            </div>
+            <div class="filter-item" onclick="filterCat('{{ cat.tenDanhMuc|trim }}', this)"><h6 class="m-0 fw-bold">{{ cat.tenDanhMuc }}</h6></div>
         {% endfor %}
     </div>
 </div>
 
-{# 3. DANH SÁCH SẢN PHẨM #}
 <section class="container mb-5" id="shop">
-    <h2 class="section-title text-dark">🔥 Sản phẩm mới về</h2>
-    <div class="row g-3"> {# Giảm g-4 xuống g-3 để khít hơn #}
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <h2 class="section-title mb-0">🔥 Sản phẩm mới về</h2>
+        <a href="{{ path('app_khachhang_sanpham_index') }}" class="text-success fw-bold text-decoration-none">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-3">
         {% for sp in new_products %}
-            <div class="col-6 col-md-4 col-lg-3">
-                {# Thêm p-1 để Card có khoảng thở #}
-                <div class="p-1 h-100">
-                    <div class="p-card p-2 shadow-sm">
+            <div class="col-6 col-md-4 col-lg-3 product-item">
+                <div class="p-card p-2 shadow-sm">
+                    <a href="{{ path('app_khachhang_sanpham_show', {'id': sp.id}) }}">
                         <div class="p-img-wrapper">
-                            <img src="{{ asset('uploads/' ~ sp.hinhAnh) }}" onerror="this.src='https://placehold.co/400x400?text=Fruit'">
+                            <img src="{{ asset('uploads/' ~ sp.hinhAnh) }}" onerror="this.src='https://placehold.co/400x400?text=Fruit'" class="img-fluid">
                         </div>
-                        <div class="mt-2 px-2 pb-2 flex-grow-1 d-flex flex-column">
-                            <small class="text-muted d-block mb-1">{{ sp.danhMuc.tenDanhMuc|default('Trái cây') }}</small>
-                            <h6 class="fw-bold text-dark mb-1" style="height: 38px; overflow: hidden; line-height: 1.3;">{{ sp.tenSP }}</h6>
-                            
-                            {# Đẩy phần giá và nút xuống cuối Card bằng mt-auto #}
-                            <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
-                                <span class="text-success fw-bold fs-5">{{ sp.giaSP|number_format(0, ',', '.') }}đ</span>
-                                <button class="add-btn shadow-sm" title="Thêm vào giỏ"><i class="bi bi-plus-lg"></i></button>
-                            </div>
+                    </a>
+                    <div class="mt-2 px-2 pb-2 flex-grow-1 d-flex flex-column">
+                        <small class="text-success d-block mb-1 fw-bold cat-name">{{ sp.danhMuc.tenDanhMuc|default('Trái cây') }}</small>
+                        <a href="{{ path('app_khachhang_sanpham_show', {'id': sp.id}) }}" class="text-decoration-none">
+                            <h6 class="fw-bold mb-1 text-dark" style="height: 38px; overflow: hidden;">{{ sp.tenSP }}</h6>
+                        </a>
+                        <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+                            <span class="fw-bold fs-5 text-success">{{ sp.giaSP|number_format(0, ',', '.') }}đ</span>
+                            <button type="button" onclick="addToCart({{ sp.id }})" class="add-btn shadow-sm">
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -113,34 +78,90 @@
         {% endfor %}
     </div>
 </section>
+<section class="container mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <h2 class="section-title mb-0">📰 Tin tức sức khỏe</h2>
+        {# 1. Sửa link Xem tất cả cho đúng Route name #}
+        <a href="{{ path('app_khach_hang_tin_tuc') }}" class="text-success fw-bold text-decoration-none">
+            Xem tất cả tin <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
 
-{# 4. TIN TỨC #}
-<section class="container py-5 border-top">
-    <h2 class="section-title">📰 Tin tức & Sự kiện</h2>
     <div class="row g-4">
-        {% for tin in all_news %}
+        {% for news in all_news %}
             <div class="col-md-6">
-                <div class="p-card p-3 shadow-sm border-0 d-flex flex-column h-100">
-                    <img src="{{ asset('uploads/' ~ tin.hinhAnh) }}" 
-                         class="rounded-4 w-100 mb-3" 
-                         style="height: 180px; object-fit: cover;"
-                         onerror="this.src='https://placehold.co/600x400?text=News'">
+                <div class="blog-card shadow-sm">
+                    {# Kiểm tra ảnh, lưu ý thư mục uploads khớp với Admin Controller #}
+                    <img src="{{ news.hinhAnh ? asset('uploads/' ~ news.hinhAnh) : 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=800' }}" 
+                         class="blog-img" 
+                         alt="{{ news.tieuDe }}">
                     
-                    <h5 class="fw-bold text-dark mb-1">{{ tin.tieuDe }}</h5>
-                    
-                    <small class="text-success d-block mb-2">
-                        <i class="bi bi-calendar-check"></i> {{ tin.ngayDang|date('d/m/Y') }}
-                    </small>
-
-                    <p class="text-muted small mb-3 flex-grow-1">
-                        {# Cắt chữ an toàn cho tiếng Việt #}
-                        {{ tin.noiDung|striptags|slice(0, 120) }}...
-                    </p>
-                    
-                    <a href="#" class="btn btn-sm btn-outline-success rounded-pill w-fit mt-auto">Đọc tiếp</a>
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-light text-success">
+                                {{ news.loaiTin|default('Tin tức') }}
+                            </span>
+                            {# Hiển thị ngày đăng từ SQL #}
+                            <small class="text-muted">{{ news.ngayDang ? news.ngayDang|date('d/m/Y') : '' }}</small>
+                        </div>
+                        
+                        <h5 class="fw-bold">{{ news.tieuDe }}</h5>
+                        
+                        <p class="text-muted small">
+                            {# Cắt ngắn nội dung #}
+                            {{ news.noiDung|striptags|u.truncate(150, '...') }}
+                        </p>
+                        
+                        {# 2. Sửa link Đọc tiếp cho đúng Route name: app_khach_hang_tin_tuc_detail #}
+                        <a href="{{ path('app_khach_hang_tin_tuc_detail', {'id': news.id}) }}" class="text-success text-decoration-none fw-bold">
+                            Đọc tiếp
+                        </a>
+                    </div>
                 </div>
+            </div>
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">Chưa có bài viết nào được đăng.</p>
             </div>
         {% endfor %}
     </div>
 </section>
+<script>
+    function addToCart(productId) {
+        fetch(`/gio-hang/them/${productId}`, {
+            method: 'GET',
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                // Giả sử bạn có hàm showToast và updateCartBadge trong base.html.twig
+                if (typeof showToast === "function") showToast(data.message, 'success');
+                if (typeof updateCartBadge === "function") updateCartBadge(data.totalItems);
+                else {
+                    // Nếu không có hàm update badge, tìm phần tử và cập nhật trực tiếp
+                    const badge = document.querySelector('.cart-badge');
+                    if(badge) badge.innerText = data.totalItems;
+                }
+            } else {
+                if (typeof showToast === "function") showToast(data.message, 'error');
+                else alert(data.message);
+            }
+        })
+        .catch(error => {
+            alert('Vui lòng đăng nhập để thực hiện');
+            window.location.href = "{{ path('app_login') }}";
+        });
+    }
+
+    function filterCat(name, element) {
+        document.querySelectorAll('.filter-item').forEach(btn => btn.classList.remove('active'));
+        element.classList.add('active');
+        const items = document.querySelectorAll('.product-item');
+        items.forEach(p => {
+            const cat = p.querySelector('.cat-name').innerText.trim();
+            p.style.display = (name === 'all' || cat === name) ? "block" : "none";
+        });
+    }
+</script>
 {% endblock %}

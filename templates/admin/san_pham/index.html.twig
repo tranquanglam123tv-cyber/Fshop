@@ -4,325 +4,275 @@
 
 {% block body %}
 <style>
-:root {
-    --primary-green: #4f6f52;
-    --soft-green: #2f8437;
-    --light-beige: #f5f1e8;
-    --earth: #3a4f3c;
-    --accent-yellow: #ffcc00;
-    /* Màu cho số lượng */
-    --stock-red: #d32f2f;
-    --stock-yellow: #f9a825;
-    --stock-dark-green: #1b5e20;
-}
+    :root {
+        --primary-green: #4f6f52;
+        --soft-green: #2f8437;
+        --earth: #3a4f3c;
+        --accent-yellow: #ffcc00;
+    }
 
-.page-wrapper {
-    background: #d5f9d8;
-    padding: 40px;
-    border-radius: 18px;
-}
+    .page-wrapper {
+        background: #d5f9d8;
+        padding: 24px;
+        border-radius: 20px;
+        min-height: 100vh;
+    }
 
-/* HEADER */
-.page-header {
-    margin-bottom: 30px;
-}
+    /* Khối Header */
+    .page-header { margin-bottom: 25px; }
+    .title { color: var(--earth); font-weight: 800; }
 
-.title {
-    color: var(--primary-green);
-    font-weight: 700;
-}
+    /* Khối lọc (Filter) - FIX ĐỘ CAO NÚT */
+    .filter-box {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    }
+    .filter-box label { font-weight: 700; font-size: 13px; color: var(--earth); margin-bottom: 5px; }
+    
+    /* Đảm bảo các ô input và nút bấm cao bằng nhau */
+    .filter-box .form-control-sm, 
+    .filter-box .form-select-sm, 
+    .filter-box .btn-sm {
+        height: 38px; 
+        line-height: 1.5;
+    }
 
-/* FILTER */
-.filter-box {
-    background: white;
-    padding: 30px;
-    border-radius: 18px;
-    margin-bottom: 30px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.05);
-}
+    /* Table Wrapper & Thanh trượt ngang */
+    .table-wrapper {
+        background: white;
+        border-radius: 15px;
+        overflow: hidden; 
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
 
-.filter-box label {
-    font-weight: 600;
-    margin-bottom: 6px;
-    color: var(--earth);
-}
+    .table-responsive-custom {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
 
-.form-control,
-.form-select {
-    border-radius: 12px;
-    padding: 10px 14px;
-}
+    .table {
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        min-width: 1100px; 
+    }
 
-/* BUTTONS - ĐỒNG BỘ NÚT NHẬP NHANH VÀ THÊM SP */
-.btn-green, .btn-bulk {
-    color: white !important;
-    border-radius: 12px;
-    padding: 10px 20px;
-    font-weight: 500;
-    transition: all 0.3s ease;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    border: none;
-}
+    .table thead {
+        background: #388e3c; 
+        color: white;
+    }
 
-.btn-green {
-    background: var(--soft-green);
-}
+    .table thead th {
+        font-weight: 600;
+        font-size: 13px;
+        padding: 15px 12px;
+        border: none;
+        text-transform: uppercase;
+    }
 
-.btn-bulk {
-    background: var(--soft-green); /* Cùng màu gốc như btn-green */
-}
+    /* Căn chỉnh cột */
+    .col-id { width: 70px; padding-left: 20px !important; }
+    .col-img { width: 100px; }
+    .col-name { width: 250px; }
+    .col-price { width: 140px; }
+    .col-stock { width: 120px; }
+    .col-origin { width: 120px; }
+    .col-cat { width: 150px; }
+    .col-action { width: 120px; padding-right: 20px !important; }
 
-.btn-green:hover, .btn-bulk:hover {
-    background: var(--earth);
-    color: white;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-}
+    /* FIX LỖI ẢNH CHỒNG NHAU */
+    .product-img-container {
+        position: relative;
+        width: 55px;
+        height: 55px;
+        display: block; /* Ép về khối để không bị trôi */
+    }
+    .product-img {
+        width: 55px;
+        height: 55px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid #eee;
+        display: block;
+    }
+    .upload-badge {
+        position: absolute;
+        bottom: -5px;
+        right: -5px;
+        background: var(--soft-green);
+        color: white;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        border: 2px solid white;
+        cursor: pointer;
+        z-index: 5;
+    }
 
-.btn-bulk i {
-    color: var(--accent-yellow);
-}
+    /* Badge số lượng */
+    .badge-qty {
+        padding: 5px 12px;
+        border-radius: 50px;
+        font-weight: 700;
+        font-size: 12px;
+    }
 
-.btn-reset {
-    background: #e5e5e5;
-    border-radius: 12px;
-}
+    /* Buttons */
+    .btn-custom {
+        border-radius: 10px;
+        font-weight: 600;
+        padding: 8px 16px;
+        transition: 0.3s;
+        border: none;
+    }
+    .btn-green { background: var(--soft-green); color: white; }
+    .btn-green:hover { background: var(--earth); color: white; transform: translateY(-2px); }
 
-/* TABLE & BADGES */
-.table-wrapper {
-    background: white;
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.05);
-}
+    .action-icon {
+        width: 32px;
+        height: 32px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        transition: 0.2s;
+        text-decoration: none;
+    }
+    .btn-edit { background: #fff8e1; color: #f9a825; }
+    .btn-delete { background: #ffebee; color: #c62828; border: none; }
+    .action-icon:hover { transform: scale(1.1); }
 
-.table {
-    margin-bottom: 0;
-}
-
-.table thead {
-    background: #2f8437;
-    color: white;
-}
-
-.table tbody tr:hover {
-    background: #f3f7f2;
-    transition: 0.2s;
-}
-
-.product-img {
-    width: 65px;
-    height: 65px;
-    object-fit: cover; 
-    border-radius: 10px;
-}
-
-/* Class màu cho số lượng */
-.stock-badge {
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 8px;
-}
-.stock-red { color: var(--stock-red); background: #ffebee; }
-.stock-yellow { color: var(--stock-yellow); background: #fff8e1; }
-.stock-green { color: var(--stock-dark-green); background: #e8f5e9; }
-
-/* ACTION MINI ICON */
-.action-btns {
-    white-space: nowrap;
-}
-
-.action-icon {
-    width: 32px;
-    height: 32px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 8px;
-    margin-right: 4px;
-    font-size: 14px;
-    border: none;
-    cursor: pointer;
-    transition: 0.2s;
-    text-decoration: none;
-}
-
-.action-icon.view { background: #e8f5e9; color: #2e7d32; }
-.action-icon.edit { background: #fff8e1; color: #f9a825; }
-.action-icon.delete { background: #ffebee; color: #c62828; }
-
-.action-icon:hover {
-    transform: translateY(-2px);
-    opacity: 0.85;
-}
+    /* Scrollbar đẹp cho Chrome */
+    .table-responsive-custom::-webkit-scrollbar { height: 8px; }
+    .table-responsive-custom::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 10px; }
 </style>
 
 <div class="page-wrapper">
-
     <div class="page-header d-flex justify-content-between align-items-center">
         <div>
-            <h2 class="title">🌿 Quản lý sản phẩm</h2>
-            <small class="text-muted">Quản lý toàn bộ sản phẩm nông sản trong hệ thống</small>
+            <h3 class="title m-0"><i class="bi bi-box-seam-fill me-2"></i>Quản lý sản phẩm</h3>
+            <small class="text-muted fw-bold">Hệ thống nông sản sạch FShop</small>
         </div>
-
         <div class="d-flex gap-2">
-            <a href="{{ path('app_admin_san_pham_bulk_new') }}" class="btn-bulk">
-                <i class="bi bi-lightning-charge-fill"></i> Nhập nhanh
+            <a href="{{ path('app_admin_san_pham_bulk_new') }}" class="btn btn-custom btn-light border shadow-sm">
+                <i class="bi bi-lightning-fill text-warning"></i> Nhập nhanh
             </a>
-            <a href="{{ path('app_admin_san_pham_new') }}" class="btn-green">
-                + Thêm sản phẩm
+            <a href="{{ path('app_admin_san_pham_new') }}" class="btn btn-custom btn-green shadow-sm">
+                <i class="bi bi-plus-lg"></i> Thêm sản phẩm
             </a>
         </div>
     </div>
 
+    {# Khối Lọc #}
     <div class="filter-box">
-        <form method="get" id="filterForm">
-            <div class="row g-4">
-                <div class="col-md-3">
-                    <label>Tìm sản phẩm</label>
-                    <input type="text" name="keyword" value="{{ app.request.get('keyword') }}" class="form-control" placeholder="Nhập tên sản phẩm...">
-                </div>
-
-                <div class="col-md-3">
-                    <label>Danh mục</label>
-                    <select name="danh_muc" class="form-select">
-                        <option value="">Tất cả</option>
-                        {% for dm in danh_mucs %}
-                            <option value="{{ dm.id }}" {% if selected_danh_muc == dm.id %}selected{% endif %}>
-                                {{ dm.tenDanhMuc }} ({{ dm.sanPhams|length }})
-                            </option>
-                        {% endfor %}
-                    </select>
-                </div>
-
-                <div class="col-md-3">
-                    <label>Xuất xứ</label>
-                    <select name="xuat_xu" class="form-select">
-                        <option value="">Tất cả</option>
-                        <option value="Việt Nam" {{ app.request.get('xuat_xu') == 'Việt Nam' ? 'selected' }}>Việt Nam</option>
-                        <option value="Mỹ" {{ app.request.get('xuat_xu') == 'Mỹ' ? 'selected' }}>Mỹ</option>
-                        <option value="Úc" {{ app.request.get('xuat_xu') == 'Úc' ? 'selected' }}>Úc</option>
-                    </select>
-                </div>
-
-                <div class="col-md-3">
-                    <label>Khoảng giá</label>
-                    <select name="price" class="form-select">
-                        <option value="">Tất cả</option>
-                        <option value="low" {{ app.request.get('price') == 'low' ? 'selected' }}>Dưới 50k</option>
-                        <option value="mid" {{ app.request.get('price') == 'mid' ? 'selected' }}>50k - 150k</option>
-                        <option value="high" {{ app.request.get('price') == 'high' ? 'selected' }}>Trên 150k</option>
-                    </select>
-                </div>
-
-                <div class="col-md-3">
-                    <label>Sắp xếp</label>
-                    <select name="sort" class="form-select">
-                        <option value="">Mới nhất</option>
-                        <option value="price_asc" {{ app.request.get('sort') == 'price_asc' ? 'selected' }}>Giá tăng dần</option>
-                        <option value="price_desc" {{ app.request.get('sort') == 'price_desc' ? 'selected' }}>Giá giảm dần</option>
-                    </select>
-                </div>
-
-                <div class="col-md-3 d-flex align-items-end">
-                    <button class="btn btn-green w-100 me-2">Lọc</button>
-                    <a href="{{ path('app_admin_san_pham_index') }}" class="btn btn-reset w-100 d-flex align-items-center justify-content-center text-decoration-none text-dark">Reset</a>
-                </div>
+        <form method="get" id="filterForm" class="row g-3">
+            <div class="col-md-3">
+                <label>Tìm tên sản phẩm</label>
+                <input type="text" name="keyword" value="{{ app.request.get('keyword') }}" class="form-control form-control-sm shadow-sm" placeholder="Ví dụ: Táo Mỹ...">
+            </div>
+            <div class="col-md-2">
+                <label>Danh mục</label>
+                <select name="danh_muc" class="form-select form-select-sm shadow-sm">
+                    <option value="">Tất cả</option>
+                    {% for dm in danh_mucs %}
+                        <option value="{{ dm.id }}" {% if selected_danh_muc == dm.id %}selected{% endif %}>{{ dm.tenDanhMuc }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>Xuất xứ</label>
+                <select name="xuat_xu" class="form-select form-select-sm shadow-sm">
+                    <option value="">Tất cả</option>
+                    <option value="Việt Nam" {{ app.request.get('xuat_xu') == 'Việt Nam' ? 'selected' }}>Việt Nam</option>
+                    <option value="Mỹ" {{ app.request.get('xuat_xu') == 'Mỹ' ? 'selected' }}>Mỹ</option>
+                    <option value="Úc" {{ app.request.get('xuat_xu') == 'Úc' ? 'selected' }}>Úc</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>Sắp xếp</label>
+                <select name="sort" class="form-select form-select-sm shadow-sm">
+                    <option value="newest" {{ app.request.get('sort') == 'newest' ? 'selected' }}>Mới nhất</option>
+                    <option value="oldest" {{ app.request.get('sort') == 'oldest' ? 'selected' }}>Cũ nhất</option>
+                    <option value="price_asc" {{ app.request.get('sort') == 'price_asc' ? 'selected' }}>Giá tăng dần</option>
+                    <option value="price_desc" {{ app.request.get('sort') == 'price_desc' ? 'selected' }}>Giá giảm dần</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-success btn-sm px-4 fw-bold" style="background-color: #2e7d32; border: none; height: 38px;">Lọc</button>
+                <a href="{{ path('app_admin_san_pham_index') }}" class="btn btn-light btn-sm border px-3" style="height: 38px; line-height: 25px;">Reset</a>
             </div>
         </form>
     </div>
 
+    {# Bảng Sản Phẩm #}
     <div class="table-wrapper">
-        <table class="table table-bordered align-middle">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Hình</th>
-                    <th>Tên</th>
-                    <th>Giá</th>
-                    <th>Xuất xứ</th>
-                    <th>Số lượng</th>
-                    <th>Danh mục</th>
-                    <th>Hành động</th>
-                </tr>
-            </thead>
-            <tbody id="productTable">
-            {% include 'admin/san_pham/_table.html.twig' %}
-            </tbody>
-        </table>
+        <div class="table-responsive-custom">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th class="col-id">ID</th>
+                        <th class="col-img">Ảnh</th>
+                        <th class="col-name">Tên sản phẩm</th>
+                        <th class="col-price">Đơn giá</th>
+                        <th class="col-origin text-center">Xuất xứ</th>
+                        <th class="col-stock text-center">Tồn kho</th>
+                        <th class="col-cat">Danh mục</th>
+                        <th class="col-action text-end">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="productTable">
+                    {% include 'admin/san_pham/_table.html.twig' %}
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 
 <script>
-// GIỮ NGUYÊN TÊN HÀM VÀ LOGIC CỦA BẠN
-const form = document.getElementById("filterForm");
+    // Logic Ajax lọc sản phẩm
+    const form = document.getElementById("filterForm");
+    form.addEventListener("change", fetchData);
+    form.addEventListener("submit", (e) => { e.preventDefault(); fetchData(); });
 
-form.addEventListener("change", function() {
-    fetchData();
-});
-
-form.addEventListener("submit", function(e) {
-    e.preventDefault();
-    fetchData();
-});
-
-function fetchData() {
-    let formData = new FormData(form);
-    let params = new URLSearchParams(formData);
-
-    fetch("{{ path('app_admin_san_pham_index') }}?" + params, {
-        headers: { "X-Requested-With": "XMLHttpRequest" }
-    })
-    .then(response => response.text())
-    .then(html => {
-        document.getElementById("productTable").innerHTML = html;
-    });
-}
-
-document.addEventListener('change', function(e) {
-    if (e.target.classList.contains('quick-upload-input')) {
-        const fileInput = e.target;
-        const productId = fileInput.dataset.id;
-        const file = fileInput.files[0];
-
-        if (!file) return;
-
-        const imgDisplay = document.getElementById('img-display-' + productId);
-        const loader = document.getElementById('loader-' + productId);
-        
-        if(imgDisplay) imgDisplay.style.opacity = '0.3';
-        if(loader) loader.classList.remove('d-none');
-
-        const formData = new FormData();
-        formData.append('hinhAnh', file);
-
-        fetch(`/admin/san-pham/${productId}/quick-upload`, {
-            method: 'POST',
-            body: formData,
-            headers: {
-                'X-Requested-With': 'XMLHttpRequest'
-            }
+    function fetchData() {
+        let params = new URLSearchParams(new FormData(form));
+        fetch("{{ path('app_admin_san_pham_index') }}?" + params, {
+            headers: { "X-Requested-With": "XMLHttpRequest" }
         })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                if(imgDisplay) imgDisplay.src = data.new_url;
-            } else {
-                alert('Lỗi: ' + (data.message || 'Không thể upload ảnh'));
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('Có lỗi xảy ra trong quá trình upload.');
-        })
-        .finally(() => {
-            if(imgDisplay) imgDisplay.style.opacity = '1';
-            if(loader) loader.classList.add('d-none');
-        });
+        .then(r => r.text())
+        .then(html => { document.getElementById("productTable").innerHTML = html; });
     }
-});
+
+    // Quick Upload Ảnh
+    document.addEventListener('change', function(e) {
+        if (e.target.classList.contains('quick-upload-input')) {
+            const fileInput = e.target;
+            const productId = fileInput.dataset.id;
+            const formData = new FormData();
+            formData.append('hinhAnh', fileInput.files[0]);
+
+            const imgDisplay = document.getElementById('img-display-' + productId);
+            imgDisplay.style.opacity = '0.3';
+
+            fetch(`/admin/san-pham/${productId}/quick-upload`, {
+                method: 'POST',
+                body: formData,
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) imgDisplay.src = data.new_url;
+                else alert('Lỗi upload!');
+            })
+            .finally(() => { imgDisplay.style.opacity = '1'; });
+        }
+    });
 </script>
 {% endblock %}

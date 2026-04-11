@@ -1,173 +1,129 @@
 <style>
-
 /* ===== FORCE SIDEBAR WIDTH ===== */
-
 #sidebar .sidebar-wrapper{
     width:220px !important;
     min-width:180px !important;
 }
-
 /* ===== SIDEBAR BACKGROUND ===== */
-
 #sidebar .custom-sidebar{
     background: linear-gradient(180deg,#8f8f8f,#3b9e55);
     min-height:100vh;
     color:white;
 }
-
 /* ===== HEADER ===== */
-
 #sidebar .sidebar-header{
     border-bottom:1px solid rgba(255,255,255,0.1);
     padding:16px 8px !important;
 }
-
 #sidebar .logo-text{
     font-size:15px;
     font-weight:700;
     margin:0;
 }
-
 /* ===== MENU ===== */
-
 #sidebar .menu{
     padding:6px 0 !important;
 }
-
 /* ===== ITEM ===== */
-
 #sidebar .sidebar-item{
     margin:3px 6px !important;
 }
-
 /* ===== LINK ===== */
-
 #sidebar .sidebar-link{
     display:flex !important;
     align-items:center !important;
-
     gap:6px !important;
-
     padding:7px 8px !important;
-
     font-size:13px !important;
-
     color:rgba(255,255,255,0.9) !important;
-
     border-radius:8px !important;
-
     text-decoration:none !important;
 }
-
 /* ===== ICON ===== */
-
 #sidebar .sidebar-link i{
     font-size:14px !important;
     width:16px !important;
     text-align:center;
 }
-
 /* ===== TEXT ===== */
-
 #sidebar .sidebar-link span{
     margin-left:2px !important;
 }
-
 /* ===== HOVER ===== */
-
 #sidebar .sidebar-link:hover{
     background:rgba(255,255,255,0.15) !important;
 }
-
 /* ===== ACTIVE ===== */
-
 #sidebar .sidebar-item.active .sidebar-link{
     background:#62c375 !important;
     box-shadow:0 4px 10px rgba(0,0,0,0.1);
 }
-
 </style> 
 
-
 <div id="sidebar" class="active">
-<div class="sidebar-wrapper active custom-sidebar">
+    <div class="sidebar-wrapper active custom-sidebar">
+        <div class="sidebar-header text-center">
+            <h6 class="logo-text">🌾 Fshop Admin</h6>
+        </div>
 
-<div class="sidebar-header text-center">
-<h6 class="logo-text">
-🌾 Fshop Admin
-</h6>
-</div>
+        <div class="sidebar-menu">
+            <ul class="menu list-unstyled">
+                <li class="sidebar-item {{ app.request.get('_route') == 'app_admin_dashboard' ? 'active' }}">
+                    <a href="{{ path('app_admin_dashboard') }}" class="sidebar-link">
+                        <i class="bi bi-grid-fill"></i>
+                        <span>Trang Tổng Quan</span>
+                    </a>
+                </li>
 
+                <li class="sidebar-item {{ app.request.get('_route') starts with 'app_admin_san_pham' ? 'active' }}">
+                    <a href="{{ path('app_admin_san_pham_index') }}" class="sidebar-link">
+                        <i class="bi bi-box-seam"></i>
+                        <span>Quản Lý Sản Phẩm</span>
+                    </a>
+                </li>
 
-<div class="sidebar-menu">
+                <li class="sidebar-item {{ app.request.get('_route') starts with 'app_admin_danh_muc' ? 'active' }}">
+                    <a href="{{ path('app_admin_danh_muc_index') }}" class="sidebar-link">
+                        <i class="bi bi-collection"></i>
+                        <span>Quản Lý Danh Mục</span>
+                    </a>
+                </li>
 
-<ul class="menu list-unstyled">
+                <li class="sidebar-item {{ app.request.get('_route') starts with 'app_admin_don_hang' ? 'active' }}">
+                    <a href="{{ path('app_admin_don_hang_index') }}" class="sidebar-link">
+                        <i class="bi bi-receipt"></i>
+                        <span>Quản Lý Đơn Hàng</span>
+                    </a>
+                </li>
 
-<li class="sidebar-item {{ app.request.get('_route') == 'app_admin_dashboard' ? 'active' }}">
-<a href="{{ path('app_admin_dashboard') }}" class="sidebar-link">
-<i class="bi bi-grid-fill"></i>
-<span>Trang Tổng Quan</span>
-</a>
-</li>
+                <li class="sidebar-item {{ app.request.get('_route') starts with 'app_admin_ma_giam_gia' ? 'active' }}">
+                    <a href="{{ path('app_admin_ma_giam_gia_index') }}" class="sidebar-link">
+                        <i class="bi bi-percent"></i>
+                        <span>Quản Lý Mã Giảm Giá</span>
+                    </a>
+                </li>
 
+                <li class="sidebar-item {{ app.request.get('_route') starts with 'app_admin_nguoi_dung' ? 'active' }}">
+                    <a href="{{ path('app_admin_nguoi_dung_index') }}" class="sidebar-link">
+                        <i class="bi bi-people"></i>
+                        <span>Quản Lý Tài Khoản</span>
+                    </a>
+                </li>
 
-<li class="sidebar-item {{ app.request.get('_route') starts with 'app_admin_san_pham' ? 'active' }}">
-<a href="{{ path('app_admin_san_pham_index') }}" class="sidebar-link">
-<i class="bi bi-box-seam"></i>
-<span>Quản Lý Sản Phẩm</span>
-</a>
-</li>
+                <li class="sidebar-item {{ app.request.get('_route') starts with 'app_admin_tin_tuc_' ? 'active' }}">
+                    <a href="{{ path('app_admin_tin_tuc_index') }}" class="sidebar-link">
+                        <i class="bi bi-newspaper"></i>
+                        <span>Quản Lý Tin Tức</span>
+                    </a>
+                </li>
 
-
-<li class="sidebar-item {{ app.request.get('_route') starts with 'app_admin_danh_muc' ? 'active' }}">
-<a href="{{ path('app_admin_danh_muc_index') }}" class="sidebar-link">
-<i class="bi bi-collection"></i>
-<span>Quản Lý Danh Mục</span>
-</a>
-</li>
-
-
-<li class="sidebar-item {{ app.request.get('_route') starts with 'app_admin_don_hang' ? 'active' }}">
-<a href="{{ path('app_admin_don_hang_index') }}" class="sidebar-link">
-<i class="bi bi-receipt"></i>
-<span>Quản Lý Đơn Hàng</span>
-</a>
-</li>
-
-
-<li class="sidebar-item {{ app.request.get('_route') starts with 'app_admin_ma_giam_gia' ? 'active' }}">
-<a href="{{ path('app_admin_ma_giam_gia_index') }}" class="sidebar-link">
-<i class="bi bi-percent"></i>
-<span>Quản Lý Mã Giảm Giá</span>
-</a>
-</li>
-
-
-<li class="sidebar-item {{ app.request.get('_route') starts with 'app_admin_nguoi_dung' ? 'active' }}">
-<a href="{{ path('app_admin_nguoi_dung_index') }}" class="sidebar-link">
-<i class="bi bi-people"></i>
-<span>Quản Lý Tài Khoản</span>
-</a>
-</li>
-
-
-<li class="sidebar-item {{ app.request.get('_route') starts with 'app_admin_tin_tuc_' ? 'active' }}">
-<a href="{{ path('app_admin_tin_tuc_app_admin_tin_tuc_index') }}" class="sidebar-link">
-<i class="bi bi-newspaper"></i>
-<span>Quản Lý Tin Tức</span>
-</a>
-</li>
-
-<li class="sidebar-item {{ app.request.get('_route') starts with 'app_admin_thanh_toan' ? 'active' }}">
-    <a href="{{ path('app_admin_thanh_toan_index') }}" class="sidebar-link">
-        <i class="bi bi-credit-card-2-back"></i>
-        <span>Quản Lý Thanh Toán</span>
-    </a>
-</li>
-
-</ul>
-
-</div>
-
-</div>
+                <li class="sidebar-item {{ app.request.get('_route') == 'admin_contact_index' ? 'active' }}">
+                    <a href="{{ path('admin_contact_index') }}" class="sidebar-link">
+                        <i class="bi bi-info-square-fill"></i>
+                        <span>Quản Lý Liên Hệ</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
 </div>

@@ -17,17 +17,20 @@ class ChiTietGioHang
     #[ORM\Column]
     private ?int $soLuong = null;
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
     private ?string $donGia = null;
 
     #[ORM\Column]
     private ?\DateTimeImmutable $ngayThem = null;
 
-    #[ORM\ManyToOne(inversedBy: 'chiTietGioHangs')]
+#[ORM\Column(nullable: true)] // Thêm nullable: true ở đây
+private ?\DateTimeImmutable $ngayCapNhat = null;
+
+    #[ORM\ManyToOne(targetEntity: GioHang::class, inversedBy: 'chiTietGioHangs')]
     #[ORM\JoinColumn(nullable: false)]
     private ?GioHang $gioHang = null;
 
-    #[ORM\ManyToOne(inversedBy: 'chiTietGioHangs')]
+    #[ORM\ManyToOne(targetEntity: SanPham::class)]
     #[ORM\JoinColumn(nullable: false)]
     private ?SanPham $sanPham = null;
 
@@ -44,7 +47,6 @@ class ChiTietGioHang
     public function setSoLuong(int $soLuong): static
     {
         $this->soLuong = $soLuong;
-
         return $this;
     }
 
@@ -53,10 +55,9 @@ class ChiTietGioHang
         return $this->donGia;
     }
 
-    public function setDonGia(string $donGia): static
+    public function setDonGia(?string $donGia): static
     {
         $this->donGia = $donGia;
-
         return $this;
     }
 
@@ -68,7 +69,17 @@ class ChiTietGioHang
     public function setNgayThem(\DateTimeImmutable $ngayThem): static
     {
         $this->ngayThem = $ngayThem;
+        return $this;
+    }
 
+    public function getNgayCapNhat(): ?\DateTimeImmutable
+    {
+        return $this->ngayCapNhat;
+    }
+
+    public function setNgayCapNhat(\DateTimeImmutable $ngayCapNhat): static
+    {
+        $this->ngayCapNhat = $ngayCapNhat;
         return $this;
     }
 
@@ -80,7 +91,6 @@ class ChiTietGioHang
     public function setGioHang(?GioHang $gioHang): static
     {
         $this->gioHang = $gioHang;
-
         return $this;
     }
 
@@ -92,7 +102,6 @@ class ChiTietGioHang
     public function setSanPham(?SanPham $sanPham): static
     {
         $this->sanPham = $sanPham;
-
         return $this;
     }
 }

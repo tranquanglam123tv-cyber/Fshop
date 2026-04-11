@@ -1,0 +1,37 @@
+version: "3.8"
+
+services:
+    # SQL Server Service
+    sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        container_name: fshop_sqlserver
+        restart: always
+        environment:
+            - ACCEPT_EULA=Y
+            - MSSQL_SA_PASSWORD=YourStrong@Password123 # Sếp đổi pass này nếu muốn
+            - MSSQL_PID=Developer
+        ports:
+            - "1433:1433"
+        volumes:
+            - ./docker/mssql_data:/var/opt/mssql # QUAN TRỌNG: Đây là nơi "bưng" data đi
+
+    # PHP Service (Dùng để chạy Symfony)
+    php:
+        image: php:8.2-fpm
+        container_name: fshop_php
+        volumes:
+            - .:/var/www/html
+        depends_on:
+            - sqlserver
+
+    # Web Server (Nginx)
+    web:
+        image: nginx:alpine
+        container_name: fshop_web
+        ports:
+            - "8000:80"
+        volumes:
+            - .:/var/www/html
+            - ./docker/nginx:/etc/nginx/conf.d
+        depends_on:
+            - php

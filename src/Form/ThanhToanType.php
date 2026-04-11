@@ -16,11 +16,12 @@ class ThanhToanType extends AbstractType
             ->add('phuongThuc', ChoiceType::class, [
                 'label' => 'Phương thức thanh toán',
                 'choices' => [
-                    'Thanh toán khi nhận hàng (COD)' => 'COD',
-                    'Chuyển khoản ngân hàng' => 'ChuyenKhoan',
-                    'Ví điện tử' => 'ViDienTu',
+                    'Thanh toán khi nhận hàng (COD)' => 'cod',
+                    'Quét mã QR (VietQR)' => 'vietqr', // Đổi từ sepay -> vietqr
                 ],
-                'attr' => ['class' => 'form-select']
+                'expanded' => true, // Nếu muốn hiển thị dạng Radio thay vì Select
+                'multiple' => false,
+                'attr' => ['class' => 'form-check']
             ]);
     }
 

@@ -69,13 +69,9 @@ class SanPhamController extends AbstractController
             $sanPham->setGiaSP(($data['giaSP'] ?? 0) ?: 0);
             $sanPham->setDonViTinh(($data['donViTinh'] ?? 'Kg') ?: 'Kg');
             $sanPham->setSoLuong((int)($data['soLuong'] ?? 0));
-            
-            // FIX LỖI TẠI ĐÂY
             $sanPham->setXuatXu($data['xuatXu'] ?? 'Việt Nam');
-            
-            // Các trường bổ sung khác
             $sanPham->setGiongLoai($data['giongLoai'] ?? 'Nông sản sạch');
-            $sanPham->setKhoiLuong($data['khoiLuong'] ?? '65kg');
+            $sanPham->setKhoiLuong($data['khoiLuong'] ?? '0kg');
             $sanPham->setBaoQuan($data['baoQuan'] ?? 'Nơi thoáng mát');
             $sanPham->setMoTa($data['moTa'] ?? 'Nhập hàng loạt');
             $sanPham->setHinhAnh('default.jpg');
@@ -122,11 +118,14 @@ class SanPhamController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            /** @var UploadedFile $imageFile */
             $imageFile = $form->get('hinhAnh')->getData();
             if ($imageFile) {
                 $newFilename = uniqid().'.'.$imageFile->guessExtension();
                 $imageFile->move($this->getParameter('images_directory'), $newFilename);
                 $sanPham->setHinhAnh($newFilename);
+            } else {
+                $sanPham->setHinhAnh('default.jpg');
             }
             $sanPham->setNgayTao(new \DateTime());
             $sanPham->setNgayCapNhat(new \DateTime());
@@ -134,7 +133,7 @@ class SanPhamController extends AbstractController
             $entityManager->flush();
             return $this->redirectToRoute('app_admin_san_pham_index');
         }
-        return $this->render('admin/san_pham/new.html.twig', ['sanPham' => $sanPham, 'form' => $form->createView()]);
+        return $this->render('admin/san_pham/new.html.twig', ['san_pham' => $sanPham, 'form' => $form->createView()]);
     }
 
     #[Route('/{id}', name: 'app_admin_san_pham_show', methods: ['GET'], requirements: ['id' => '\d+'])]
@@ -160,7 +159,10 @@ class SanPhamController extends AbstractController
             $entityManager->flush();
             return $this->redirectToRoute('app_admin_san_pham_index');
         }
-        return $this->render('admin/san_pham/edit.html.twig', ['san_pham' => $sanPham, 'form' => $form->createView()]);
+        return $this->render('admin/san_pham/edit.html.twig', [
+            'san_pham' => $sanPham, 
+            'form' => $form->createView()
+        ]);
     }
 
     #[Route('/{id}/delete', name: 'app_admin_san_pham_delete', methods: ['POST'], requirements: ['id' => '\d+'])]

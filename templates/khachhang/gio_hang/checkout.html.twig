@@ -1,0 +1,167 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Xác nhận đơn hàng{% endblock %}
+
+{% block body %}
+<style>
+    .payment-method-card {
+        cursor: pointer;
+        border: 2px solid #eee;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+    .payment-method-card:hover {
+        border-color: #52b788;
+        background-color: #f8fcf9;
+    }
+    .payment-check {
+        display: none;
+    }
+    .payment-check:checked + .payment-method-card {
+        border-color: #52b788;
+        background-color: #f8fcf9;
+        box-shadow: 0 4px 12px rgba(82, 183, 136, 0.15);
+    }
+    .payment-check:checked + .payment-method-card .method-icon {
+        color: #52b788;
+    }
+    .payment-check:checked + .payment-method-card::after {
+        content: '✓';
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        color: #52b788;
+        font-weight: bold;
+    }
+    .method-icon {
+        font-size: 1.5rem;
+        color: #6c757d;
+    }
+</style>
+
+<div class="container mt-5 mb-5">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <form action="{{ path('gio_hang_process') }}" method="POST" id="checkout-form">
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <h4 class="fw-bold mb-4 text-dark"><i class="bi bi-geo-alt text-success me-2"></i>Thông tin giao hàng</h4>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Họ tên người nhận</label>
+                            <input type="text" name="ho_ten" class="form-control rounded-3" value="{{ app.user.hoTen|default('') }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Số điện thoại</label>
+                            <input type="text" name="so_dien_thoai" class="form-control rounded-3" value="{{ app.user.soDienThoai|default('') }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Địa chỉ nhận hàng *</label>
+                        <textarea name="dia_chi" class="form-control rounded-3" rows="3" placeholder="Số nhà, tên đường, phường/xã..." required></textarea>
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label fw-semibold">Ghi chú đơn hàng</label>
+                        <textarea name="ghi_chu" class="form-control rounded-3" rows="2" placeholder="Ví dụ: Giao giờ hành chính..."></textarea>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <h4 class="fw-bold mb-4 text-dark"><i class="bi bi-credit-card text-success me-2"></i>Phương thức thanh toán</h4>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <input type="radio" name="phuong_thuc_tt" value="cod" id="pay_cod" class="payment-check" checked>
+                            <label for="pay_cod" class="payment-method-card w-100 p-3 rounded-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="method-icon me-3"><i class="bi bi-truck"></i></div>
+                                    <div>
+                                        <div class="fw-bold">Tiền mặt (COD)</div>
+                                        <small class="text-muted">Thanh toán khi nhận hàng</small>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="col-md-6">
+                            <input type="radio" name="phuong_thuc_tt" value="vietqr" id="pay_qr" class="payment-check">
+                            <label for="pay_qr" class="payment-method-card w-100 p-3 rounded-4">
+                                <div class="d-flex align-items-center">
+                                    <div class="method-icon me-3"><i class="bi bi-qr-code-scan"></i></div>
+                                    <div>
+                                        <div class="fw-bold">Chuyển khoản QR</div>
+                                        <small class="text-muted">Tạo mã VietQR tự động</small>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 py-3 fw-bold rounded-pill mt-4 shadow-sm" style="font-size: 1.1rem; background-color: #52b788; border: none;">
+                    XÁC NHẬN ĐẶT HÀNG
+                </button>
+            </form>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top" style="top: 20px;">
+                <h5 class="fw-bold mb-4">Tóm tắt đơn hàng</h5>
+                
+                <div class="cart-items mb-3" style="max-height: 400px; overflow-y: auto;">
+                    {% set total = 0 %}
+                    {% for item in itemsToDisplay %}
+                        {% set subTotal = item.soLuong * item.sanPham.giaSP %}
+                        {% set total = total + subTotal %}
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="flex-shrink-0 me-3">
+                                <img src="{{ asset('uploads/' ~ item.sanPham.hinhAnh) }}" class="rounded-3" width="60" height="60" style="object-fit: cover;" onerror="this.src='{{ asset('img/no-image.png') }}'">
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-0 fw-bold">{{ item.sanPham.tenSP }}</h6>
+                                <small class="text-muted">Số lượng: {{ item.soLuong }}</small>
+                            </div>
+                            <div class="text-end">
+                                <span class="fw-bold text-success">{{ subTotal|number_format(0, ',', '.') }}đ</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Tạm tính:</span>
+                    <span class="fw-semibold">{{ total|number_format(0, ',', '.') }}đ</span>
+                </div>
+                
+                {% if app.session.get('applied_coupon') %}
+                    {% set coupon = app.session.get('applied_coupon') %}
+                    {% set discountValue = (coupon.type == 'percent') ? (total * coupon.value / 100) : coupon.value %}
+                    {% set total = total - discountValue %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Giảm giá ({{ coupon.code }}):</span>
+                        <span class="text-danger fw-semibold">-{{ discountValue|number_format(0, ',', '.') }}đ</span>
+                    </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Phí vận chuyển:</span>
+                    <span class="text-success fw-semibold">Miễn phí</span>
+                </div>
+                
+                <div class="d-flex justify-content-between fs-4 fw-bold text-dark pt-3 border-top">
+                    <span>Tổng cộng:</span>
+                    <span class="text-success">{{ total|number_format(0, ',', '.') }}đ</span>
+                </div>
+
+                <div class="mt-4 p-3 rounded-4 bg-light border border-dashed text-center">
+                    <small class="text-muted">Bằng việc đặt hàng, bạn đồng ý với điều khoản sử dụng của FShop.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

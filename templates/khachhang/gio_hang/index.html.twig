@@ -1,68 +1,219 @@
 {% extends 'base.html.twig' %}
 
+{% block title %}Giỏ hàng - FreshFood{% endblock %}
+
 {% block body %}
-<div class="container mt-5">
-    <h3>🛒 Giỏ hàng của bạn</h3>
+<style>
+    :root { --fshop-green: #4bad84; --fshop-dark: #1d6649; }
+    .cart-card { background: white; border-radius: 20px; overflow: hidden; }
+    .product-img-cart { width: 80px; height: 80px; object-fit: cover; border-radius: 12px; }
+    .qty-control { display: flex; align-items: center; background: #f1f1f1; border-radius: 10px; width: fit-content; margin: 0 auto; }
+    .qty-btn { background: none; border: none; width: 30px; height: 35px; font-weight: bold; }
+    .qty-input { width: 40px; border: none; background: none; text-align: center; font-weight: 600; }
+    .summary-box { background: white; border-radius: 20px; padding: 25px; border: 1px solid #eee; position: sticky; top: 100px; }
+    .coupon-section { background: #f8fdfb; border: 1px dashed var(--fshop-green); border-radius: 15px; padding: 15px; margin-bottom: 20px; }
+    
+    /* Custom Checkbox */
+    .form-check-input:checked { background-color: var(--fshop-green); border-color: var(--fshop-green); }
+    .bulk-actions { display: none; transition: 0.3s; }
+    
+    /* Hiệu ứng trống */
+    .empty-cart-state { padding: 80px 20px; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+    .empty-cart-icon { font-size: 4rem; color: #dee2e6; margin-bottom: 20px; }
+</style>
+
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0" style="color: var(--fshop-dark);"><i class="bi bi-cart3 me-2"></i>Giỏ hàng</h2>
+        
+        <div id="bulkActions" class="bulk-actions animate__animated animate__fadeIn">
+            <button onclick="deleteSelected()" class="btn btn-outline-danger btn-sm rounded-pill px-3 me-2">
+                <i class="bi bi-trash me-1"></i> Xóa mục đã chọn
+            </button>
+        </div>
+    </div>
+
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label == 'error' ? 'danger' : 'success' }} rounded-3 shadow-sm border-0">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endfor %}
 
     {% if gioHang and gioHang.chiTietGioHangs|length > 0 %}
-        <table class="table mt-4">
-            <thead>
-                <tr>
-                    <th>Sản phẩm</th>
-                    <th>Giá</th>
-                    <th>Số lượng</th>
-                    <th>Tổng</th>
-                    <th></th>
-                </tr>
-            </thead>
-            <tbody>
-            {% set tong = 0 %}
-            {% for item in gioHang.chiTietGioHangs %}
-                {% set thanhTien = item.soLuong * item.sanPham.gia %}
-                {% set tong = tong + thanhTien %}
-                <tr>
-                    <td>{{ item.sanPham.ten }}</td>
-                    <td>{{ item.sanPham.gia|number_format(0, ',', '.') }} đ</td>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="cart-card shadow-sm p-3">
+                    <table class="table align-middle">
+                        <thead class="small text-muted">
+                            <tr>
+                                <th width="40">
+                                    <input class="form-check-input" type="checkbox" id="selectAll" onclick="toggleSelectAll(this)">
+                                </th>
+                                <th>SẢN PHẨM</th>
+                                <th class="text-center">GIÁ</th>
+                                <th class="text-center">SỐ LƯỢNG</th>
+                                <th class="text-end">TỔNG</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set totalCart = 0 %}
+                            {% for item in gioHang.chiTietGioHangs %}
+                                {% set subTotal = item.soLuong * item.sanPham.giaSP %}
+                                {% set totalCart = totalCart + subTotal %}
+                                <tr>
+                                    <td>
+                                        <input class="form-check-input item-checkbox" type="checkbox" 
+                                               value="{{ item.id }}" 
+                                               data-price="{{ subTotal }}"
+                                               onclick="updateBulkUI()">
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="{{ asset('uploads/' ~ item.sanPham.hinhAnh) }}" class="product-img-cart" onerror="this.src='https://placehold.co/80'">
+                                            <div><h6 class="fw-bold mb-0">{{ item.sanPham.tenSP }}</h6></div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">{{ item.sanPham.giaSP|number_format(0, ',', '.') }}đ</td>
+                                    <td>
+                                        <form action="{{ path('gio_hang_cap_nhat', {'id': item.id}) }}" method="POST">
+                                            <div class="qty-control">
+                                                <button type="button" class="qty-btn" onclick="changeQty(this, -1)">-</button>
+                                                <input type="number" name="soLuong" value="{{ item.soLuong }}" class="qty-input" readonly>
+                                                <button type="button" class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                                            </div>
+                                        </form>
+                                    </td>
+                                    <td class="text-end fw-bold text-success">{{ subTotal|number_format(0, ',', '.') }}đ</td>
+                                    <td class="text-end">
+                                        <a href="{{ path('gio_hang_xoa', {'id': item.id}) }}" class="text-danger"><i class="bi bi-trash"></i></a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
-                    <td>
-                        <form method="post"
-                              action="{{ path('gio_hang_cap_nhat', {'id': item.id}) }}">
-                            <input type="number"
-                                   name="soLuong"
-                                   value="{{ item.soLuong }}"
-                                   min="1"
-                                   class="form-control"
-                                   style="width:80px;display:inline-block;">
-                            <button class="btn btn-sm btn-primary">Cập nhật</button>
+            <div class="col-lg-4">
+                <div class="summary-box shadow-sm">
+                    <h5 class="fw-bold mb-3">Tóm tắt đơn hàng</h5>
+                    
+                    <div class="coupon-section">
+                        <form action="{{ path('gio_hang_ap_dung_ma') }}" method="POST">
+                            <label class="small fw-bold mb-2">Mã giảm giá</label>
+                            <div class="input-group">
+                                <input type="text" name="coupon_code" class="form-control" placeholder="Nhập mã..." value="{{ app.session.get('applied_coupon').code|default('') }}">
+                                <button class="btn btn-success" type="submit">Dùng</button>
+                            </div>
                         </form>
-                    </td>
+                    </div>
 
-                    <td>{{ thanhTien|number_format(0, ',', '.') }} đ</td>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Tổng tạm tính:</span>
+                        <span class="fw-bold" id="tempTotal">{{ totalCart|number_format(0, ',', '.') }}đ</span>
+                    </div>
 
-                    <td>
-                        <a href="{{ path('gio_hang_xoa', {'id': item.id}) }}"
-                           class="btn btn-sm btn-danger">
-                           Xóa
-                        </a>
-                    </td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
+                    {% set discountValue = 0 %}
+                    {% if app.session.get('applied_coupon') %}
+                        {% set cp = app.session.get('applied_coupon') %}
+                        {% set discountValue = (cp.type == 'percent') ? (totalCart * cp.value / 100) : cp.value %}
+                        <div class="d-flex justify-content-between mb-2 text-danger">
+                            <span>Giảm giá ({{ cp.code }}):</span>
+                            <span class="fw-bold">-{{ discountValue|number_format(0, ',', '.') }}đ</span>
+                        </div>
+                    {% endif %}
 
-        <h4 class="text-end">
-            Tổng tiền: {{ tong|number_format(0, ',', '.') }} đ
-        </h4>
-
-        <div class="text-end">
-            <a href="{{ path('gio_hang_checkout') }}"
-               class="btn btn-success">
-               Thanh toán
-            </a>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fs-5 fw-bold">Thành tiền:</span>
+                        <span class="fs-5 fw-bold text-success" id="finalTotal">{{ max(0, totalCart - discountValue)|number_format(0, ',', '.') }}đ</span>
+                    </div>
+                    
+                    <button type="button" onclick="checkoutSelected()" class="btn btn-success w-100 py-3 fw-bold rounded-pill shadow-sm">
+                        THANH TOÁN MỤC ĐÃ CHỌN (<span id="selectedCount">0</span>)
+                    </button>
+                    <small class="text-muted d-block text-center mt-2">* Chọn sản phẩm để thanh toán</small>
+                </div>
+            </div>
         </div>
-
     {% else %}
-        <p>Giỏ hàng trống.</p>
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="empty-cart-state text-center">
+                    <div class="empty-cart-icon">
+                        <i class="bi bi-cart-x"></i>
+                    </div>
+                    <h4 class="fw-bold">Giỏ hàng của bạn đang trống</h4>
+                    <p class="text-muted mb-4">Có vẻ như bạn chưa chọn được món quà sức khỏe nào cho mình.</p>
+                    <a href="{{ path('app_khachhang_sanpham_index') }}" class="btn btn-success rounded-pill px-5 py-2 fw-bold shadow-sm">
+                        MUA SẮM NGAY
+                    </a>
+                </div>
+            </div>
+        </div>
     {% endif %}
 </div>
+
+<script>
+    function changeQty(btn, delta) {
+        const input = btn.parentElement.querySelector('.qty-input');
+        const form = btn.closest('form');
+        let val = parseInt(input.value) + delta;
+        if (val >= 1) {
+            input.value = val;
+            form.submit();
+        }
+    }
+
+    function toggleSelectAll(source) {
+        const checkboxes = document.querySelectorAll('.item-checkbox');
+        checkboxes.forEach(cb => cb.checked = source.checked);
+        updateBulkUI();
+    }
+
+    function updateBulkUI() {
+        const checkboxes = document.querySelectorAll('.item-checkbox:checked');
+        const bulkActions = document.getElementById('bulkActions');
+        const selectAll = document.getElementById('selectAll');
+        const selectedCountLabel = document.getElementById('selectedCount');
+        const totalItems = document.querySelectorAll('.item-checkbox').length;
+
+        if(bulkActions) {
+            bulkActions.style.display = checkboxes.length > 0 ? 'block' : 'none';
+        }
+        
+        if(selectAll) {
+            selectAll.checked = (checkboxes.length === totalItems && totalItems > 0);
+        }
+        
+        if(selectedCountLabel) {
+            selectedCountLabel.innerText = checkboxes.length;
+        }
+    }
+
+    function deleteSelected() {
+        const selected = Array.from(document.querySelectorAll('.item-checkbox:checked')).map(cb => cb.value);
+        if (selected.length === 0) return;
+
+        if (confirm(`Bạn có chắc muốn xóa ${selected.length} sản phẩm này khỏi giỏ hàng?`)) {
+            const url = "{{ path('gio_hang_xoa_nhieu') }}";
+            window.location.href = `${url}?ids=${selected.join(',')}`;
+        }
+    }
+
+    function checkoutSelected() {
+        const selected = Array.from(document.querySelectorAll('.item-checkbox:checked')).map(cb => cb.value);
+        if (selected.length === 0) {
+            alert('Vui lòng chọn ít nhất một sản phẩm để tiến hành thanh toán!');
+            return;
+        }
+        window.location.href = `{{ path('gio_hang_checkout') }}?items=${selected.join(',')}`;
+    }
+
+    // Khởi tạo trạng thái ban đầu cho UI
+    document.addEventListener('DOMContentLoaded', updateBulkUI);
+</script>
 {% endblock %}

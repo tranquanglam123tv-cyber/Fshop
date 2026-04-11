@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ tin.tieuDe }}{% endblock %}
+
+{% block body %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ path('app_home') }}" class="text-success text-decoration-none">Trang chủ</a></li>
+                    <li class="breadcrumb-item"><a href="{{ path('app_khach_hang_tin_tuc') }}" class="text-success text-decoration-none">Tin tức</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Chi tiết</li>
+                </ol>
+            </nav>
+
+            <h1 class="fw-bold text-success mb-3">{{ tin.tieuDe }}</h1>
+            <p class="text-muted"><i class="bi bi-calendar3"></i> Đăng ngày: {{ tin.ngayDang|date('d/m/Y') }}</p>
+            
+            <img src="{{ asset('uploads/' ~ tin.hinhAnh) }}" class="img-fluid rounded-4 mb-4 w-100 shadow-sm" onerror="this.style.display='none'">
+            
+            <div class="news-content fs-5" style="line-height: 1.8; color: #333;">
+                {{ tin.noiDung|raw }} {# Dùng |raw để hiển thị định dạng HTML từ Admin #}
+            </div>
+
+            <hr class="my-5">
+            <a href="{{ path('app_khach_hang_tin_tuc') }}" class="btn btn-outline-success rounded-pill px-4">
+                <i class="bi bi-arrow-left"></i> Quay lại danh sách tin
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

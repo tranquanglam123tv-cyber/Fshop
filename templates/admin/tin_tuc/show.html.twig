@@ -1,49 +1,91 @@
 {% extends 'admin/admin_base.html.twig' %}
 
-{% block title %}Chi tiết tin tức{% endblock %}
+{% block title %}Chi tiết tin tức - Fshop Admin{% endblock %}
 
 {% block body %}
 <style>
-    :root { --soft-green: #2f8437; --primary-green: #4f6f52; }
-    .page-wrapper { background: #d5f9d8; padding: 40px; border-radius: 18px; min-height: 100vh; }
-    .form-container { background: white; padding: 40px; border-radius: 18px; box-shadow: 0 8px 25px rgba(0,0,0,0.05); }
-    .detail-label { font-weight: 700; color: var(--primary-green); width: 150px; }
-    .content-box { background: #f9fbf9; padding: 20px; border-radius: 12px; border-left: 4px solid var(--soft-green); }
+    :root { 
+        --soft-green: #2f8437; 
+        --primary-green: #4f6f52; 
+    }
+    /* Đã sửa để đồng bộ với hiệu ứng kính của base layout */
+    .page-wrapper { 
+        padding: 20px; 
+        min-height: 100vh; 
+    }
+    .form-container { 
+        background: white; 
+        padding: 40px; 
+        border-radius: 22px; 
+        box-shadow: 0 8px 25px rgba(0,0,0,0.05); 
+        border: 1px solid rgba(255,255,255,0.5);
+    }
+    .detail-label { 
+        font-weight: 700; 
+        color: var(--primary-green); 
+        width: 150px; 
+        display: inline-block;
+    }
+    .content-box { 
+        background: #f9fbf9; 
+        padding: 25px; 
+        border-radius: 15px; 
+        border-left: 5px solid var(--soft-green); 
+        line-height: 1.6;
+    }
+    .news-banner {
+        width: 100%;
+        max-height: 400px;
+        object-fit: cover;
+        border-radius: 18px;
+    }
 </style>
 
 <div class="page-wrapper">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <a href="{{ path('app_admin_tin_tuc_app_admin_tin_tuc_index') }}" class="btn btn-light border-0 shadow-sm px-3" style="border-radius:12px;">
-            <i class="bi bi-arrow-left"></i> Quay lại
+        {# SỬA LỖI: Route thường là app_admin_tin_tuc_index #}
+        <a href="{{ path('app_admin_tin_tuc_index') }}" class="btn btn-light border-0 shadow-sm px-3" style="border-radius:12px;">
+            <i class="bi bi-arrow-left"></i> Quay lại danh sách
         </a>
+        
         <div class="d-flex gap-2">
-            <a href="{{ path('app_admin_tin_tuc_app_tin_tuc_edit', {'id': tin_tuc.id}) }}" class="btn btn-warning px-4" style="border-radius:12px; color: white;">
-                <i class="bi bi-pencil-square"></i> Sửa
+            {# SỬA LỖI: Route thường là app_admin_tin_tuc_edit #}
+            <a href="{{ path('app_admin_tin_tuc_edit', {'id': tin_tuc.id}) }}" class="btn btn-warning px-4" style="border-radius:12px; color: white;">
+                <i class="bi bi-pencil-square"></i> Chỉnh sửa bài viết
             </a>
         </div>
     </div>
 
     <div class="form-container">
-        <h2 class="fw-bold mb-4" style="color: var(--soft-green);">📰 {{ tin_tuc.tieuDe }}</h2>
+        <div class="mb-2">
+            <span class="badge bg-success-subtle text-success px-3 py-2 mb-2" style="border-radius: 8px;">
+                <i class="bi bi-calendar-check me-1"></i> {{ tin_tuc.ngayDang|date('d/m/Y H:i') }}
+            </span>
+        </div>
+        
+        <h2 class="fw-bold mb-4" style="color: var(--soft-green); letter-spacing: -0.5px;">
+            {{ tin_tuc.tieuDe }}
+        </h2>
         
         <div class="mb-4">
-            <div class="d-flex mb-2">
-                <span class="detail-label">Mã tin:</span>
-                <span class="text-muted">#{{ tin_tuc.id }}</span>
-            </div>
-            <div class="d-flex mb-2">
-                <span class="detail-label">Ngày đăng:</span>
-                <span>{{ tin_tuc.ngayDang|date('d/m/Y H:i') }}</span>
+            <div class="d-flex align-items-center mb-2">
+                <span class="detail-label">Mã định danh:</span>
+                <span class="badge bg-light text-dark">#F-NEWS-{{ tin_tuc.id }}</span>
             </div>
         </div>
 
-        <div class="mb-4 text-center">
-            <p class="detail-label w-100 text-start">Hình ảnh đại diện:</p>
-            <img src="{{ asset('uploads/' ~ tin_tuc.hinhAnh) }}" class="img-fluid rounded-4 shadow-sm" style="max-height: 300px;">
+        {% if tin_tuc.hinhAnh %}
+        <div class="mb-5">
+            <p class="detail-label w-100 text-start mb-3">Hình ảnh minh họa:</p>
+            <div class="text-center bg-light p-2 rounded-4">
+                <img src="{{ asset('uploads/' ~ tin_tuc.hinhAnh) }}" class="news-banner shadow-sm" alt="{{ tin_tuc.tieuDe }}">
+            </div>
         </div>
+        {% endif %}
 
-        <div class="mb-2 detail-label">Nội dung bài viết:</div>
+        <div class="mb-3 detail-label">Nội dung chi tiết:</div>
         <div class="content-box">
+            {# Giữ nguyên |raw để hiển thị định dạng từ CKEditor/HTML #}
             {{ tin_tuc.noiDung|raw }}
         </div>
     </div>

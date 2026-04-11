@@ -17,14 +17,12 @@ class ChatbotController extends AbstractController
      */
     private function getGeminiKey(): string
     {
-        $key = $_ENV['GEMINI_API_KEY'] ?? $_ENV['OPENROUTER_API_KEY'] ?? '';
-        // Xóa mọi khoảng trắng, tab, xuống dòng và dấu gạch dưới dư thừa
+        $key = $_ENV['GEMINI_API_KEY'] ?? ''; 
         return trim($key);
     }
 
     /**
      * API Chatbot dành cho khách hàng
-     * Hỗ trợ lưu lịch sử cuộc trò chuyện vào Session
      */
     #[Route('/api/chatbot', name: 'api_chatbot', methods: ['POST'])]
     public function chat(Request $request, HttpClientInterface $client): JsonResponse
@@ -50,30 +48,30 @@ class ChatbotController extends AbstractController
             }
             $contents[] = ['role' => 'user', 'parts' => [['text' => $userMessage]]];
 
-            // 🛠 SỬA THÀNH v1beta - Google thường ưu tiên bản này cho Gemini 1.5 Flash
+            // Đã sửa thành gemini-1.5-flash chuẩn nhất
             $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" . $apiKey;
 
             $response = $client->request('POST', $url, [
                 'json' => [
                     'contents' => $contents,
                     'systemInstruction' => [
-                        'parts' => [['text' => 'Bạn là nhân viên tư vấn của Fshop (cửa hàng trái cây). Trả lời thân thiện, nhiệt tình bằng tiếng Việt.']]
+                        'parts' => [['text' => 'Bạn là nhân viên tư vấn của Fshop (cửa hàng trái cây sạch). Trả lời thân thiện, ngắn gọn, dùng emoji phù hợp. Luôn trả lời bằng tiếng Việt.']]
                     ],
                     'generationConfig' => [
-                        'temperature' => 0.7,
-                        'maxOutputTokens' => 1000,
+                        'temperature' => 0.8,
+                        'maxOutputTokens' => 800,
                     ]
                 ]
             ]);
 
-            $statusCode = $response->getStatusCode();
-            if ($statusCode !== 200) {
-                throw new \Exception("Google trả về lỗi " . $statusCode);
+            if ($response->getStatusCode() !== 200) {
+                throw new \Exception("Google API trả về lỗi: " . $response->getStatusCode());
             }
 
             $result = $response->toArray();
-            $aiReply = $result['candidates'][0]['content']['parts'][0]['text'] ?? "Chatbot đang bận hái táo, sếp thử lại nhé!";
+            $aiReply = $result['candidates'][0]['content']['parts'][0]['text'] ?? "Xin lỗi sếp, hệ thống đang bận hái táo!";
 
+            // Lưu lịch sử
             $chatHistory[] = ['role' => 'user', 'content' => $userMessage];
             $chatHistory[] = ['role' => 'model', 'content' => $aiReply];
             $session->set('chat_history', array_slice($chatHistory, -10));
@@ -87,13 +85,12 @@ class ChatbotController extends AbstractController
 
     /**
      * API Trợ lý cho Admin
-     * Tích hợp báo cáo doanh thu và viết mô tả sản phẩm
      */
     #[Route('/api/admin/ai-assistant', name: 'api_admin_ai_assistant', methods: ['POST'])]
     public function adminAssistant(Request $request, HttpClientInterface $client, EntityManagerInterface $em): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-        $userMessage = $data['message'] ?? '';
+        $userMessage = trim($data['message'] ?? '');
         $type = $data['type'] ?? 'chat';
         $apiKey = $this->getGeminiKey();
 
@@ -101,9 +98,9 @@ class ChatbotController extends AbstractController
         $tongTien = 0;
         
         try {
-            $today = new \DateTime('today');
+            $today = new \DateTimeImmutable('today');
             $donHangsToday = $em->getRepository(DonHang::class)->createQueryBuilder('d')
-                ->where('d.createdAt >= :today')
+                ->where('d.ngayDat >= :today')
                 ->setParameter('today', $today)
                 ->getQuery()
                 ->getResult();
@@ -113,33 +110,32 @@ class ChatbotController extends AbstractController
                 $tongTien += $dh->getTongTien();
             }
         } catch (\Exception $e) {
-            // Không ngắt luồng nếu lỗi database, AI vẫn trả lời được kiến thức chung
+            // Log lỗi nếu cần
         }
 
-        $instruction = "Bạn là trợ lý quản lý Fshop. ";
         if ($type === 'write_description') {
-            $instruction .= "Nhiệm vụ: Viết mô tả sản phẩm nông sản chuyên nghiệp, thu hút, chuẩn SEO. Tập trung vào: " . $userMessage;
+            $instruction = "Bạn là chuyên gia marketing nông sản. Hãy viết mô tả sản phẩm hấp dẫn, chuẩn SEO cho: " . $userMessage;
         } else {
-            $instruction .= "Dữ liệu hôm nay: $soDon đơn hàng, doanh thu " . number_format($tongTien) . " VNĐ. Trả lời sếp hào hứng.";
+            $instruction = "Bạn là trợ lý quản lý nội bộ Fshop. Báo cáo hôm nay: $soDon đơn hàng, tổng doanh thu " . number_format($tongTien) . " VNĐ. Hãy phân tích hoặc trả lời dựa trên dữ liệu này.";
         }
 
         try {
-            // 🛠 SỬA THÀNH v1beta ĐỂ TRÁNH LỖI 404
+            // Sửa lại URL chuẩn, không bị dính code lặp lại
             $url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" . $apiKey;
 
             $response = $client->request('POST', $url, [
                 'json' => [
                     'contents' => [
-                        ['parts' => [['text' => $instruction . "\n\nCâu hỏi: " . $userMessage]]]
+                        ['parts' => [['text' => $instruction . "\n\nYêu cầu của Admin: " . $userMessage]]]
                     ],
                     'generationConfig' => [
-                        'temperature' => 1.0,
+                        'temperature' => 0.9,
                     ]
                 ]
             ]);
 
             $result = $response->toArray();
-            $aiReply = $result['candidates'][0]['content']['parts'][0]['text'] ?? "AI hiện không phản hồi.";
+            $aiReply = $result['candidates'][0]['content']['parts'][0]['text'] ?? "AI Admin đang kiểm kho, sếp đợi tí nhé!";
 
             return new JsonResponse(['reply' => $aiReply]);
         } catch (\Exception $e) {
@@ -154,6 +150,6 @@ class ChatbotController extends AbstractController
     public function reset(Request $request): JsonResponse
     {
         $request->getSession()->remove('chat_history');
-        return new JsonResponse(['reply' => 'Đã reset cuộc trò chuyện ✅']);
+        return new JsonResponse(['reply' => 'Đã làm mới cuộc trò chuyện! ✅']);
     }
 }

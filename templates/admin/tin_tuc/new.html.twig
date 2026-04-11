@@ -1,6 +1,6 @@
 {% extends 'admin/admin_base.html.twig' %}
 
-{% block title %}Thêm tin tức mới{% endblock %}
+{% block title %}Thêm tin tức mới - Fshop Admin{% endblock %}
 
 {% block body %}
 <style>
@@ -8,75 +8,99 @@
     --primary-green: #4f6f52;
     --soft-green: #2f8437;
     --earth: #3a4f3c;
-    --light-bg: #d5f9d8;
 }
 
 .page-wrapper {
-    background: var(--light-bg);
-    padding: 40px;
-    border-radius: 18px;
+    /* Đã bỏ background cứng để thừa hưởng từ admin_base */
+    padding: 20px;
     min-height: 100vh;
 }
 
-.title {
+.title-section {
+    margin-bottom: 25px;
+}
+
+.title-section h2 {
     color: var(--primary-green);
-    font-weight: 700;
+    font-weight: 800;
     margin-bottom: 5px;
 }
 
-/* Khung trắng bao quanh Form */
+/* Khung trắng bao quanh Form - đồng bộ hiệu ứng Glass của hệ thống */
 .form-container {
     background: white;
-    padding: 30px;
-    border-radius: 18px;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.05);
-    margin-top: 20px;
+    padding: 35px;
+    border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    border: 1px solid rgba(0,0,0,0.05);
+}
+
+/* Custom lại Form Symfony cho đẹp hơn */
+.form-container form div {
+    margin-bottom: 1.5rem;
+}
+
+.form-container label {
+    font-weight: 700;
+    color: var(--earth);
+    margin-bottom: 8px;
+    display: block;
+}
+
+.form-container input, 
+.form-container textarea, 
+.form-container select {
+    border-radius: 12px !important;
+    border: 1px solid #e0e0e0 !important;
+    padding: 12px 15px !important;
 }
 
 /* Đồng bộ nút bấm */
 .btn-green {
-    background: var(--soft-green);
+    background: linear-gradient(135deg, var(--soft-green), var(--primary-green));
     color: white !important;
     border-radius: 12px;
-    padding: 10px 20px;
-    font-weight: 500;
+    padding: 12px 25px;
+    font-weight: 600;
     transition: all 0.3s ease;
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    text-decoration: none;
     border: none;
 }
 
 .btn-green:hover {
-    background: var(--earth);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    box-shadow: 0 8px 20px rgba(47, 132, 55, 0.3);
 }
 
 .btn-back {
-    background: #e5e5e5;
-    color: #333 !important;
+    background: #ffffff;
+    color: #555 !important;
     border-radius: 12px;
     padding: 10px 20px;
     text-decoration: none;
     transition: 0.3s;
+    border: 1px solid #ddd;
+    font-weight: 600;
 }
 
 .btn-back:hover {
-    background: #d4d4d4;
+    background: #f8f9fa;
+    color: var(--primary-green) !important;
 }
 </style>
 
 <div class="page-wrapper">
-    <div class="page-header d-flex justify-content-between align-items-center">
+    <div class="page-header d-flex justify-content-between align-items-center title-section">
         <div>
-            <h2 class="title">🌿 Tạo tin tức mới</h2>
-            <small class="text-muted">Đăng tải bài viết mới lên hệ thống nông sản</small>
+            <h2>🌿 Tạo tin tức mới</h2>
+            <p class="text-muted mb-0">Cung cấp thông tin nông sản hữu ích cho khách hàng</p>
         </div>
         <div>
-            <a href="{{ path('app_admin_tin_tuc_app_admin_tin_tuc_index') }}" class="btn-back">
-                <i class="bi bi-arrow-left"></i> Quay lại danh sách
+            {# ĐÃ SỬA: Link quay lại chuẩn của Symfony Admin #}
+            <a href="{{ path('app_admin_tin_tuc_index') }}" class="btn-back">
+                <i class="bi bi-arrow-left"></i> Quay lại
             </a>
         </div>
     </div>
@@ -84,6 +108,21 @@
     <div class="form-container">
         {# Nhúng form từ file con #}
         {{ include('admin/tin_tuc/_form.html.twig') }}
+        
+        {# Nút lưu thường nằm trong _form.html.twig, 
+           nhưng nếu sếp muốn custom nút ở ngoài này cũng được #}
     </div>
 </div>
+
+<script>
+    // Một chút hiệu ứng nhỏ khi chọn file ảnh để preview
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.querySelector('input[type="file"]');
+        if (fileInput) {
+            fileInput.addEventListener('change', function() {
+                // Sếp có thể thêm logic hiện ảnh preview tại đây nếu cần
+            });
+        }
+    });
+</script>
 {% endblock %}

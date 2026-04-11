@@ -40,7 +40,6 @@ class NguoiDung implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $phoneNumber = null;
 
-
     #[ORM\Column(type: Types::TEXT, nullable: true, columnDefinition: "NVARCHAR(MAX) COLLATE Vietnamese_CI_AS")]
     private ?string $diaChi = null;
 
@@ -52,6 +51,10 @@ class NguoiDung implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column]
     private ?\DateTimeImmutable $ngayCapNhat = null;
+
+    // QUAN TRỌNG: Liên kết với GioHang nằm ở đây
+    #[ORM\OneToOne(mappedBy: 'nguoiDung', targetEntity: GioHang::class)]
+    private ?GioHang $gioHang = null;
 
     public function __construct()
     {
@@ -134,11 +137,7 @@ class NguoiDung implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setFullName(?string $fullName): static
     {
-        if ($fullName === null) {
-            $this->fullName = '';
-        } else {
-            $this->fullName = $fullName;
-        }
+        $this->fullName = $fullName ?? '';
         return $this;
     }
 
@@ -149,11 +148,7 @@ class NguoiDung implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setPhoneNumber(?string $phoneNumber): static
     {
-        if ($phoneNumber === null) {
-            $this->phoneNumber = '';
-        } else {
-            $this->phoneNumber = $phoneNumber;
-        }
+        $this->phoneNumber = $phoneNumber ?? '';
         return $this;
     }
 
@@ -164,11 +159,7 @@ class NguoiDung implements UserInterface, PasswordAuthenticatedUserInterface
 
     public function setDiaChi(?string $diaChi): static
     {
-        if ($diaChi === null) {
-            $this->diaChi = '';
-        } else {
-            $this->diaChi = $diaChi;
-        }
+        $this->diaChi = $diaChi ?? '';
         return $this;
     }
 
@@ -202,6 +193,24 @@ class NguoiDung implements UserInterface, PasswordAuthenticatedUserInterface
     public function setNgayCapNhat(\DateTimeImmutable $ngayCapNhat): static
     {
         $this->ngayCapNhat = $ngayCapNhat;
+        return $this;
+    }
+
+    // GETTER/SETTER CHO GIO HANG - ĐÃ ĐƯA VỀ ĐÚNG CHỖ
+    public function getGioHang(): ?GioHang
+    {
+        return $this->gioHang;
+    }
+
+    public function setGioHang(?GioHang $gioHang): static
+    {
+        if ($gioHang === null && $this->gioHang !== null) {
+            $this->gioHang->setNguoiDung(null);
+        }
+        if ($gioHang !== null && $gioHang->getNguoiDung() !== $this) {
+            $gioHang->setNguoiDung($this);
+        }
+        $this->gioHang = $gioHang;
         return $this;
     }
 }

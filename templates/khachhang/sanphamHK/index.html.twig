@@ -1,0 +1,286 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Trang chủ - Fshop Fresh Fruit{% endblock %}
+
+{% block body %}
+<style>
+    :root { 
+        --fshop-green: #52b788; 
+        --fshop-dark: #23533f; 
+    }
+    body { background: #f9fffb; }
+
+    /* STYLE CHO THANH BỘ LỌC MỚI THÊM */
+    .search-filter-bar {
+        background: white;
+        padding: 20px;
+        border-radius: 20px;
+        border: 1px solid #eee;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+    }
+    .search-filter-bar label {
+        font-weight: 700;
+        font-size: 13px;
+        color: var(--fshop-dark);
+        margin-bottom: 5px;
+    }
+    .search-filter-bar .form-control, 
+    .search-filter-bar .form-select {
+        border-radius: 12px;
+        border: 1px solid #e0e0e0;
+        height: 40px;
+    }
+    .btn-filter-submit {
+        background: var(--fshop-green);
+        color: white;
+        border: none;
+        border-radius: 12px;
+        height: 40px;
+        padding: 0 25px;
+        font-weight: 700;
+        transition: 0.3s;
+    }
+    .btn-filter-submit:hover { background: var(--fshop-dark); }
+
+    /* GIỮ NGUYÊN BỘ LỌC DANH MỤC */
+    .filter-container {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+    }
+    .filter-btn {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 15px;
+        padding: 12px 35px;
+        font-weight: 700;
+        color: var(--fshop-dark);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        min-width: 160px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+    }
+    .filter-btn:hover, .filter-btn.active {
+        border-color: var(--fshop-green);
+        color: var(--fshop-green);
+        background: #f0fff4;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 12px rgba(82, 183, 136, 0.15);
+    }
+
+    /* GIỮ NGUYÊN PRODUCT CARD */
+    .p-card {
+        background: white; border-radius: 20px; border: 1px solid #eee;
+        transition: all 0.3s ease; position: relative; overflow: hidden;
+        height: 100%; display: flex; flex-direction: column;
+    }
+    .p-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 10px 20px rgba(35, 83, 63, 0.1);
+        border-color: var(--fshop-green);
+    }
+    .p-img-wrapper {
+        background: #f8fcf9; border-radius: 15px; margin: 8px;
+        height: 180px; display: flex; align-items: center; justify-content: center;
+        overflow: hidden;
+    }
+    .p-link { text-decoration: none !important; }
+
+    /* NÚT THÊM NHANH */
+    .add-btn {
+        background: var(--fshop-green); color: white; border: none;
+        width: 38px; height: 38px; border-radius: 12px;
+        display: flex; align-items: center; justify-content: center;
+        transition: 0.2s;
+        cursor: pointer;
+    }
+    .add-btn:hover { background: var(--fshop-dark); transform: scale(1.1); }
+
+    .section-title { 
+        font-weight: 800; color: var(--fshop-dark) !important; 
+        position: relative; padding-bottom: 12px; margin-bottom: 30px; 
+    }
+    .section-title::after {
+        content: ''; position: absolute; bottom: 0; left: 0;
+        width: 50px; height: 4px; background: var(--fshop-green); border-radius: 10px;
+    }
+
+    .news-header { 
+        background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), 
+                    url('https://images.unsplash.com/photo-1610348725531-843dff563e2c?q=80&w=2070&auto=format&fit=crop'); 
+        background-size: cover;
+        background-position: center;
+        padding: 80px 0; 
+        border-radius: 0 0 50px 50px; 
+        margin-bottom: 40px;
+        position: relative;
+        opacity: 0;
+        transform: translateY(30px);
+        animation: fadeUp 0.8s ease-out forwards;
+    }
+
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+
+    .news-header h1 {
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        color: white !important;
+    }
+
+    .news-header p {
+        color: rgba(255,255,255,0.9) !important;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+</style>
+
+{# --- PHẦN HIỂN THỊ --- #}
+<div class="news-header text-center">
+    <div class="container">
+        <div class="py-4">
+            <h1 class="display-3 fw-bold">🌿 Trái Cây - Nông Sản</h1>
+            <p class="fs-4">Hương vị tươi ngon, an toàn từ nông trại đến bàn ăn của bạn</p>
+            <div class="mt-4">
+                <a href="#shop" class="btn btn-light px-4 py-2 rounded-pill fw-bold text-success shadow-sm">
+                    Mua ngay hôm nay
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container mt-4">
+    {# 1. BỘ LỌC DANH MỤC #}
+    <div class="filter-container">
+        <button class="filter-btn active" onclick="filterProduct('all', this)">Tất cả</button>
+        {% for cat in categories %}
+            <button class="filter-btn" onclick="filterProduct('cat-{{ cat.id }}', this)">
+                {{ cat.tenDanhMuc }}
+            </button>
+        {% endfor %}
+    </div>
+
+    {# 2. THANH BỘ LỌC CHI TIẾT #}
+    <div class="search-filter-bar">
+        <form method="get" action="{{ path('app_khachhang_sanpham_index') }}" class="row g-2">
+            <div class="col-md-4">
+                <label>Tìm kiếm</label>
+                <input type="text" name="keyword" value="{{ app.request.get('keyword') }}" class="form-control" placeholder="Tên hoặc mã sản phẩm...">
+            </div>
+            <div class="col-md-2">
+                <label>Xuất xứ</label>
+                <select name="xuat_xu" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option value="Việt Nam" {{ app.request.get('xuat_xu') == 'Việt Nam' ? 'selected' }}>Việt Nam</option>
+                    <option value="Mỹ" {{ app.request.get('xuat_xu') == 'Mỹ' ? 'selected' }}>Mỹ</option>
+                    <option value="Úc" {{ app.request.get('xuat_xu') == 'Úc' ? 'selected' }}>Úc</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>Giá tiền</label>
+                <select name="priceRange" class="form-select">
+                    <option value="">Tất cả giá</option>
+                    <option value="low" {{ app.request.get('priceRange') == 'low' ? 'selected' }}>Dưới 50k</option>
+                    <option value="mid" {{ app.request.get('priceRange') == 'mid' ? 'selected' }}>50k - 150k</option>
+                    <option value="high" {{ app.request.get('priceRange') == 'high' ? 'selected' }}>Trên 150k</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>Sắp xếp</label>
+                <select name="sort" class="form-select">
+                    <option value="newest" {{ app.request.get('sort') == 'newest' ? 'selected' }}>Mới nhất</option>
+                    <option value="oldest" {{ app.request.get('sort') == 'oldest' ? 'selected' }}>Cũ nhất</option>
+                    <option value="price_asc" {{ app.request.get('sort') == 'price_asc' ? 'selected' }}>Giá tăng</option>
+                    <option value="price_desc" {{ app.request.get('sort') == 'price_desc' ? 'selected' }}>Giá giảm</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end gap-1">
+                <button type="submit" class="btn-filter-submit w-100">Lọc ngay</button>
+                <a href="{{ path('app_khachhang_sanpham_index') }}" class="btn btn-light border d-flex align-items-center justify-content-center" style="height: 40px; border-radius: 12px; width: 45px;"><i class="bi bi-arrow-clockwise"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<section class="container mb-5" id="shop">
+    <h2 class="section-title">🔥 Sản phẩm hôm nay</h2>
+    <div class="row g-4" id="product-grid">
+        {% for sp in san_phams %}
+            <div class="col-6 col-md-4 col-lg-3 product-item cat-{{ sp.danhMuc.id|default('0') }}">
+                <div class="p-card p-2 shadow-sm">
+                    <a href="{{ path('app_khachhang_sanpham_show', {'id': sp.id}) }}" class="p-link">
+                        <div class="p-img-wrapper">
+                            <img src="{{ asset('uploads/' ~ sp.hinhAnh) }}" onerror="this.src='https://placehold.co/400x400?text=Fruit'" class="img-fluid">
+                        </div>
+                    </a>
+                    
+                    <div class="mt-2 px-2 pb-2 flex-grow-1 d-flex flex-column">
+                        <small class="text-success d-block mb-1 fw-bold">{{ sp.danhMuc.tenDanhMuc|default('Trái cây') }}</small>
+                        
+                        <a href="{{ path('app_khachhang_sanpham_show', {'id': sp.id}) }}" class="p-link">
+                            <h6 class="fw-bold mb-1" style="height: 38px; overflow: hidden; line-height: 1.3; color: var(--fshop-dark);">{{ sp.tenSP }}</h6>
+                        </a>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+                            <span class="fw-bold fs-5" style="color: var(--fshop-green);">{{ sp.giaSP|number_format(0, ',', '.') }}đ</span>
+                            {# ĐÃ THÊM ONCLICK VÀO ĐÂY #}
+                            <button type="button" onclick="addToCart({{ sp.id }})" class="add-btn shadow-sm" title="Thêm vào giỏ">
+                                <i class="bi bi-plus-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="col-12 text-center py-5">
+                <p class="text-muted italic">Không tìm thấy sản phẩm nào phù hợp.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+<script>
+// HÀM AJAX THÊM VÀO GIỎ HÀNG
+function addToCart(productId) {
+    fetch(`/gio-hang/them/${productId}`, {
+        method: 'GET',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            showToast(data.message, 'success');
+            // Cập nhật Badge trên Navbar (hàm nằm ở base.html.twig)
+            if (typeof updateCartBadge === "function") {
+                updateCartBadge(data.totalItems);
+            }
+        } else {
+            showToast(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        showToast('Vui lòng đăng nhập để thực hiện', 'error');
+    });
+}
+
+// HÀM LỌC DANH MỤC NHANH (JS THUẦN)
+function filterProduct(categoryId, btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const items = document.querySelectorAll('.product-item');
+    items.forEach(item => {
+        item.style.transition = "0.3s";
+        if (categoryId === 'all' || item.classList.contains(categoryId)) {
+            item.style.display = 'block';
+            setTimeout(() => { item.style.opacity = '1'; item.style.transform = 'scale(1)'; }, 10);
+        } else {
+            item.style.opacity = '0';
+            item.style.transform = 'scale(0.8)';
+            setTimeout(() => { item.style.display = 'none'; }, 300);
+        }
+    });
+}
+</script>
+{% endblock %}

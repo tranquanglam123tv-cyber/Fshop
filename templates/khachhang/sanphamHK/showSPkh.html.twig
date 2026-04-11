@@ -1,0 +1,226 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ san_pham.tenSP }}{% endblock %}
+
+{% block body %}
+<style>
+    :root {
+        --fshop-green: #4bad84;
+        --fshop-dark: #1d6649;
+    }
+    .breadcrumb-item a { color: var(--fshop-green); text-decoration: none; }
+    
+    /* Style cho bảng chi tiết */
+    .detail-table { border-radius: 15px; overflow: hidden; border: 1px solid #e9ecef; }
+    .detail-table th { background-color: #f8fffb; color: var(--fshop-dark); width: 30%; border-bottom: 1px solid #eee; }
+    .detail-table td { border-bottom: 1px solid #eee; }
+
+    .section-title-custom {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--fshop-dark);
+        font-weight: 800;
+        margin-bottom: 20px;
+        border-left: 5px solid var(--fshop-green);
+        padding-left: 15px;
+    }
+
+    .product-description-box {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        border: 1px solid #eee;
+    }
+    
+    .badge-custom {
+        padding: 8px 15px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .btn-add-cart {
+        background: var(--fshop-green);
+        border: none;
+        padding: 12px 30px;
+        transition: 0.3s;
+    }
+    .btn-add-cart:hover {
+        background: var(--fshop-dark);
+        transform: translateY(-2px);
+    }
+
+    /* CSS cho bộ tăng giảm số lượng */
+    .qty-input-group {
+        display: flex;
+        align-items: center;
+        border: 1px solid #dee2e6;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #fff;
+    }
+    .qty-btn {
+        border: none;
+        background: none;
+        padding: 8px 15px;
+        cursor: pointer;
+        transition: 0.2s;
+        color: var(--fshop-dark);
+    }
+    .qty-btn:hover { background: #f8f9fa; color: var(--fshop-green); }
+    #quantityInput {
+        width: 50px;
+        border: none;
+        text-align: center;
+        font-weight: bold;
+        outline: none;
+    }
+    #quantityInput::-webkit-outer-spin-button,
+    #quantityInput::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+</style>
+
+<div class="container py-5">
+    <div class="row g-5 mb-5">
+        <div class="col-md-6">
+            <div class="bg-white p-4 rounded-4 shadow-sm border text-center animate__animated animate__fadeInLeft">
+                <img src="{{ asset('uploads/' ~ (san_pham.hinhAnh ?: 'default.jpg')) }}" 
+                     class="img-fluid rounded-4 shadow-sm" 
+                     style="max-height: 500px; width: 100%; object-fit: cover;"
+                     onerror="this.src='https://placehold.co/600x600?text=Fruit'">
+            </div>
+        </div>
+
+        <div class="col-md-6 animate__animated animate__fadeIn">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/">Trang chủ</a></li>
+                    <li class="breadcrumb-item"><a href="{{ path('app_khachhang_sanpham_index') }}">Sản phẩm</a></li>
+                    <li class="breadcrumb-item active text-muted">{{ san_pham.tenSP }}</li>
+                </ol>
+            </nav>
+
+            <h1 class="fw-bold text-dark mb-2 display-6">{{ san_pham.tenSP }}</h1>
+            <p class="text-muted mb-3">Mã sản phẩm: <span class="fw-bold">{{ san_pham.maSP }}</span></p>
+            
+            <div class="mb-4">
+                <span class="display-5 fw-bold text-success">{{ san_pham.giaSP|number_format(0, ',', '.') }}₫</span>
+                <span class="text-muted fs-4"> / {{ san_pham.donViTinh }}</span>
+            </div>
+
+            <p class="text-secondary mb-4" style="line-height: 1.8;">
+                {{ san_pham.moTa|u.truncate(200, '...') }}
+            </p>
+
+            <div class="d-flex gap-2 mb-4">
+                {% if san_pham.xuatXu != 'Việt Nam' %}
+                    <span class="badge bg-success-subtle text-success badge-custom">Hàng nhập khẩu</span>
+                {% else %}
+                    <span class="badge bg-primary-subtle text-primary badge-custom">Nông sản nội địa</span>
+                {% endif %}
+                <span class="badge bg-warning-subtle text-warning badge-custom">Bán chạy</span>
+                <span class="badge bg-danger-subtle text-danger badge-custom">Cao cấp</span>
+            </div>
+
+            <div class="d-flex gap-3 pt-3">
+                <div class="qty-input-group shadow-sm">
+                    <button type="button" class="qty-btn" onclick="changeQty(-1)"><i class="bi bi-dash-lg"></i></button>
+                    <input type="number" id="quantityInput" value="1" min="1" readonly>
+                    <button type="button" class="qty-btn" onclick="changeQty(1)"><i class="bi bi-plus-lg"></i></button>
+                </div>
+                
+                <button type="button" onclick="addToCartWithQty({{ san_pham.id }})" class="btn btn-success btn-lg flex-fill rounded-pill fw-bold shadow-sm btn-add-cart">
+                    <i class="bi bi-cart-plus me-2"></i> THÊM VÀO GIỎ HÀNG
+                </button>
+                
+                <a href="{{ path('app_khachhang_sanpham_index') }}" class="btn btn-outline-secondary btn-lg rounded-pill px-4">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 animate__animated animate__fadeInUp">
+        <div class="col-12">
+            <div class="product-description-box shadow-sm">
+                <h4 class="section-title-custom"><i class="bi bi-pin-angle-fill text-danger"></i> Thông tin chi tiết sản phẩm</h4>
+                <div class="table-responsive mb-5">
+                    <table class="table detail-table align-middle">
+                        <tbody>
+                            <tr>
+                                <th class="ps-4">Nguồn gốc</th>
+                                <td class="ps-4">{{ san_pham.xuatXu }}</td>
+                            </tr>
+                            <tr>
+                                <th class="ps-4">Giống</th>
+                                <td class="ps-4">{{ san_pham.giongLoai }}</td>
+                            </tr>
+                            <tr>
+                                <th class="ps-4">Khối lượng / Quy cách</th>
+                                <td class="ps-4">{{ san_pham.khoiLuong }} / {{ san_pham.donViTinh }}</td>
+                            </tr>
+                            <tr>
+                                <th class="ps-4">Bảo quản</th>
+                                <td class="ps-4">{{ san_pham.baoQuan }}</td>
+                            </tr>
+                            <tr>
+                                <th class="ps-4">Hạn sử dụng</th>
+                                <td class="ps-4">
+                                    {% if san_pham.hanSuDung %}
+                                        {{ san_pham.hanSuDung|date('d/m/Y') }}
+                                    {% else %}
+                                        Liên hệ nhân viên tư vấn
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4 class="section-title-custom"><i class="bi bi-pencil-square text-primary"></i> Mô tả sản phẩm</h4>
+                <div class="description-content ps-3" style="color: #444; line-height: 1.8; text-align: justify;">
+                    {{ san_pham.moTa|nl2br }}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function changeQty(amount) {
+    const input = document.getElementById('quantityInput');
+    let currentVal = parseInt(input.value);
+    if (isNaN(currentVal)) currentVal = 1;
+    let newVal = currentVal + amount;
+    if (newVal < 1) newVal = 1;
+    input.value = newVal;
+}
+
+function addToCartWithQty(productId) {
+    const qty = document.getElementById('quantityInput').value;
+    
+    // Gửi đúng ID và tham số qty
+    fetch(`/gio-hang/them/${productId}?qty=${qty}`, {
+        method: 'GET',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            showToast(data.message, 'success');
+            if (typeof updateCartBadge === "function") {
+                updateCartBadge(data.totalItems);
+            }
+        } else {
+            showToast(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        showToast('Vui lòng đăng nhập để thực hiện', 'error');
+    });
+}
+</script>
+{% endblock %}

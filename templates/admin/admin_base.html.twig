@@ -300,33 +300,6 @@ font-weight:700;
 
 </div>
 
-<div class="ai-floating-container">
-    <div id="aiChatWindow" class="ai-chat-window shadow-lg border-0">
-        <div class="p-3 text-white d-flex justify-content-between align-items-center" style="background: var(--primary);">
-            <span class="fw-bold"><i class="bi bi-robot me-2"></i> Trợ lý Fshop Admin</span>
-            <button type="button" class="btn-close btn-close-white" style="font-size: 12px;" onclick="toggleAiChat()"></button>
-        </div>
-
-        <div id="ai-messages-container">
-            <div class="msg msg-bot">Chào sếp! Tôi có thể giúp gì cho việc quản lý cửa hàng hôm nay?</div>
-        </div>
-
-        <div class="p-3 bg-white border-top">
-            <div class="input-group">
-                <input type="text" id="aiUserInput" class="form-control border-0 bg-light shadow-none" 
-                       style="border-radius: 10px 0 0 10px; font-size: 14px;" placeholder="Nhập câu hỏi...">
-                <button class="btn btn-primary" style="border-radius: 0 10px 10px 0; padding: 0 15px;" onclick="sendAiAdminMessage()">
-                    <i class="bi bi-send-fill"></i>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <button class="ai-toggle-btn" onclick="toggleAiChat()">
-        <i class="bi bi-chat-dots-fill fs-3"></i>
-    </button>
-</div>
-
 <script src="{{ asset('admin/assets/js/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ asset('admin/assets/js/main.js') }}"></script>
 

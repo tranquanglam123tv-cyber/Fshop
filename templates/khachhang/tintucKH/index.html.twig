@@ -1,0 +1,131 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tin tức nông sản - Fshop Fresh Fruit{% endblock %}
+
+{% block body %}
+<style>
+    :root { --fshop-green: #52b788; --fshop-dark: #23533f; }
+    body { background: #f9fffb; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    
+    .news-header { 
+        background: #f0fdf4; padding: 60px 0; border-radius: 0 0 50px 50px; margin-bottom: 40px;
+    }
+    
+    /* Card Style */
+    .card-news { 
+        border: 1px solid #e0e0e0; border-radius: 20px; transition: 0.3s; 
+        overflow: hidden; height: 100%; display: flex; flex-direction: column; background: white;
+    }
+    .card-news:hover { transform: translateY(-10px); box-shadow: 0 15px 30px rgba(82,183,136,0.15); border-color: var(--fshop-green); }
+    
+    .img-wrapper { height: 220px; overflow: hidden; background: #f8fcf9; }
+    .img-wrapper img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+    .card-news:hover .img-wrapper img { scale: 1.1; }
+    
+    .badge-tag { background: #e8f5e9; color: #2e7d32; padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 600; }
+    
+    .btn-detail { 
+        background: var(--fshop-green); color: white; border-radius: 12px; font-weight: 600; 
+        width: 100%; padding: 10px; border: none; transition: 0.2s; text-align: center; display: block;
+    }
+    .btn-detail:hover { background: var(--fshop-dark); color: white; }
+
+    /* Featured Box */
+    .featured-box { 
+        border: 2px solid var(--fshop-green); border-radius: 25px; padding: 30px; 
+        background: white; position: relative; overflow: hidden;
+    }
+
+    .news-title {
+        height: 52px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3;
+    }
+
+    .fade-up { opacity: 0; transform: translateY(30px); animation: fadeUp 0.8s ease-out forwards; }
+    @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+</style>
+
+<div class="news-header text-center fade-up">
+    <div class="container">
+        <h1 class="display-4 fw-bold text-success">📰 Tin tức nông sản</h1>
+        <p class="text-muted fs-5">Cập nhật kiến thức và tin tức mới nhất từ Fshop.</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    {# PHẦN BÀI VIẾT NỔI BẬT #}
+    {% if featured %}
+        <div class="text-center mb-4 fade-up">
+            <h2 class="fw-bold text-success">✨ Bài viết mới nhất</h2>
+        </div>
+        <div class="featured-box shadow-sm mb-5 fade-up">
+            <div class="row align-items-center">
+                <div class="col-lg-5 mb-3 mb-lg-0">
+                    <img src="{{ asset('uploads/' ~ featured.hinhAnh) }}" 
+                         class="img-fluid rounded-4 shadow-sm" 
+                         onerror="this.src='https://placehold.co/800x500?text=Fshop+News'">
+                </div>
+                <div class="col-lg-7">
+                    <span class="badge-tag mb-2 d-inline-block">Tin tiêu điểm</span>
+                    <h2 class="fw-bold text-success">{{ featured.tieuDe }}</h2>
+                    <p class="text-muted">
+                        {# Lọc bỏ HTML và cắt ngắn nội dung #}
+                        {{ featured.noiDung|striptags|slice(0, 250) }}...
+                    </p>
+                    <div class="d-flex align-items-center gap-3 mt-4">
+                        <span class="text-muted small"><i class="bi bi-clock"></i> {{ featured.ngayDang|date('d/m/Y') }}</span>
+                        <a href="{{ path('app_khach_hang_tin_tuc_detail', {'id': featured.id}) }}" 
+                           class="btn btn-outline-success px-5 rounded-pill fw-bold">
+                            Đọc bài viết
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    {# DANH SÁCH CÁC BÀI CÒN LẠI #}
+    <div class="row g-4">
+        {% for tin in all_news %}
+            <div class="col-md-4 col-sm-6 fade-up" style="animation-delay: {{ loop.index0 * 0.1 }}s;">
+                <div class="card-news">
+                    <div class="img-wrapper">
+                        <img src="{{ asset('uploads/' ~ tin.hinhAnh) }}" 
+                             onerror="this.src='https://placehold.co/600x400?text=Fshop+Product'" 
+                             alt="{{ tin.tieuDe }}">
+                    </div>
+                    
+                    <div class="p-4 d-flex flex-column flex-grow-1">
+                        <div class="d-flex gap-2 mb-2">
+                            <span class="badge-tag">Kiến thức</span>
+                            <span class="badge-tag">Sức khỏe</span>
+                        </div>
+                        
+                        <h5 class="fw-bold text-success news-title mb-2">{{ tin.tieuDe }}</h5>
+                        
+                        <p class="text-muted small mb-3">
+                            {{ tin.noiDung|striptags|slice(0, 100) }}...
+                        </p>
+                        
+                        <div class="mt-auto">
+                            <hr class="my-3 opacity-25">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <small class="text-muted"><i class="bi bi-calendar3"></i> {{ tin.ngayDang|date('d/m/Y') }}</small>
+                            </div>
+                            <a href="{{ path('app_khach_hang_tin_tuc_detail', {'id': tin.id}) }}" 
+                               class="btn-detail text-decoration-none">
+                                Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            {% if not featured %}
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted fs-5 italic">Hiện chưa có bài viết nào được đăng tải.</p>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

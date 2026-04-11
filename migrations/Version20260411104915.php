@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20260314154132 extends AbstractMigration
+final class Version20260411104915 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -20,6 +20,8 @@ final class Version20260314154132 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
+        $this->addSql('ALTER TABLE chi_tiet_gio_hang ADD ngay_cap_nhat DATETIME2(6)');
+        $this->addSql('ALTER TABLE chi_tiet_gio_hang ALTER COLUMN don_gia NUMERIC(10, 2)');
         $this->addSql('ALTER TABLE nguoi_dung ALTER COLUMN dia_chi NVARCHAR(MAX) COLLATE Vietnamese_CI_AS');
     }
 
@@ -35,6 +37,8 @@ final class Version20260314154132 extends AbstractMigration
         $this->addSql('CREATE SCHEMA db_denydatawriter');
         $this->addSql('CREATE SCHEMA db_owner');
         $this->addSql('CREATE SCHEMA db_securityadmin');
+        $this->addSql('ALTER TABLE chi_tiet_gio_hang DROP COLUMN ngay_cap_nhat');
+        $this->addSql('ALTER TABLE chi_tiet_gio_hang ALTER COLUMN don_gia NUMERIC(10, 2) NOT NULL');
         $this->addSql('ALTER TABLE nguoi_dung ALTER COLUMN dia_chi NVARCHAR(-1) COLLATE Vietnamese_CI_AS');
     }
 }

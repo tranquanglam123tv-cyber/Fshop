@@ -26,7 +26,7 @@ class HomeController extends AbstractController
         return $this->render('home/index.html.twig', [
             'new_products' => $newProducts,
             'categories' => $categories,
-            'all_news' => $tinTucs, // Truyền biến này sang file Twig ở trên
+            'all_news' => $tinTucs, 
         ]);
     }
 }
